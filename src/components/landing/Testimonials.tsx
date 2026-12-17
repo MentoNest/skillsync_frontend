@@ -75,6 +75,8 @@ function TestimonialCard({ name, role, quote, avatarSrc, rating }: Testimonial) 
           alt=""
           width={48}
           height={48}
+          sizes="48px"
+          loading="lazy"
           className="h-12 w-12 rounded-full object-cover"
         />
         <div>
