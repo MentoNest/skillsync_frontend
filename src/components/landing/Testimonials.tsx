@@ -39,6 +39,7 @@ function StarRating({ rating }: { rating: number }) {
   return (
     <div
       className="flex items-center gap-1 text-amber-500"
+      role="img"
       aria-label={`${rating} out of 5 stars`}
     >
       {Array.from({ length: 5 }).map((_, index) => {
@@ -71,7 +72,7 @@ function TestimonialCard({ name, role, quote, avatarSrc, rating }: Testimonial) 
       <div className="flex items-center gap-4">
         <Image
           src={avatarSrc}
-          alt={`${name} avatar`}
+          alt=""
           width={48}
           height={48}
           className="h-12 w-12 rounded-full object-cover"

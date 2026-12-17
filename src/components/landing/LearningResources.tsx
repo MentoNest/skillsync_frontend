@@ -55,9 +55,10 @@ function ResourceCard({
       </p>
       <Link
         href={href}
-        className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-teal-700 transition-colors hover:text-teal-800 dark:text-teal-300 dark:hover:text-teal-200"
+        className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-teal-700 transition-colors hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 dark:text-teal-300 dark:hover:text-teal-200"
       >
         {ctaLabel}
+        <span className="sr-only">: {title}</span>
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
@@ -101,7 +102,7 @@ export default function LearningResources() {
           </div>
           <Link
             href="/resources"
-            className="inline-flex w-fit items-center justify-center rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-900"
+            className="inline-flex w-fit items-center justify-center rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-900"
           >
             Browse all resources
           </Link>
