@@ -113,6 +113,7 @@ function BenefitCard({ title, description, icon }: Benefit) {
 export default function WhyChooseUs() {
   return (
     <section
+      id="how-it-works"
       aria-labelledby="why-choose-us-heading"
       className="w-full bg-zinc-50 px-6 py-16 sm:py-20 dark:bg-black"
     >
