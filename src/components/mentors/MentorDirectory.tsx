@@ -9,6 +9,11 @@ import { trackMentorDiscoveryEvent } from "@/lib/analytics/mentorDiscovery";
 
 type MentorDirectoryProps = { mentors: Mentor[] };
 
+function parseList(value: string | null): string[] {
+  if (!value) return [];
+  return value.split(",").map((v) => v.trim()).filter(Boolean);
+}
+
 export default function MentorDirectory({ mentors }: MentorDirectoryProps) {
   const [query, setQuery] = useState("");
   const [selectedIndustries, setSelectedIndustries] = useState<string[]>([]);
@@ -82,7 +87,7 @@ export default function MentorDirectory({ mentors }: MentorDirectoryProps) {
         </div>
 
         {filteredMentors.length > 0 ? (
-          <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3" aria-label="Mentor cards">
             {filteredMentors.map((mentor) => (
               <li key={mentor.id} className="space-y-3">
                 <div onClickCapture={() => trackMentorDiscoveryEvent({ name: "mentor_profile_click", mentorId: mentor.id, mentorName: mentor.name })}>
@@ -96,7 +101,7 @@ export default function MentorDirectory({ mentors }: MentorDirectoryProps) {
             ))}
           </ul>
         ) : (
-          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center dark:border-zinc-700 dark:bg-zinc-950">
+          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center dark:border-zinc-700 dark:bg-zinc-950" role="status">
             <p className="text-base font-medium text-zinc-900 dark:text-zinc-100">No mentors match your filters.</p>
             <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Try adjusting or clearing your filters to see more results.</p>
             <button type="button" onClick={clearAll} className="mt-4 inline-flex items-center justify-center rounded-full bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 dark:bg-teal-500 dark:text-zinc-950 dark:hover:bg-teal-400">Clear filters</button>
