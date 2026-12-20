@@ -1,4 +1,4 @@
-import MentorCard from "@/components/mentors/MentorCard";
+﻿import MentorDirectory from "@/components/mentors/MentorDirectory";
 import { mentors } from "@/lib/mentors";
 
 export default function MentorsPage() {
@@ -17,13 +17,7 @@ export default function MentorsPage() {
             step.
           </p>
         </header>
-        <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {mentors.map((mentor) => (
-            <li key={mentor.id}>
-              <MentorCard mentor={mentor} />
-            </li>
-          ))}
-        </ul>
+        <MentorDirectory mentors={mentors} />
       </div>
     </main>
   );
