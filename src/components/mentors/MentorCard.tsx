@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Mentor } from "@/types/mentor";
@@ -24,14 +25,9 @@ function getInitials(name: string): string {
     .join("");
 }
 
-export default function MentorCard({
-  mentor,
-  ctaLabel,
-  ctaHref,
-  maxVisibleSkills,
-  className = "",
-  showBookmark = true,
-}: MentorCardProps) {
+export default memo(MentorCard);
+
+function MentorCard({ mentor }: MentorCardProps) {
   const firstName = mentor.name.split(" ")[0] ?? mentor.name;
   const resolvedCtaHref = ctaHref ?? `/mentors/${mentor.id}`;
   const resolvedCtaLabel = ctaLabel ?? `View ${firstName}'s profile`;
