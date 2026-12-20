@@ -1,64 +1,15 @@
-import type {
-  Mentor,
-  MentorAvailability,
-  MentorExperienceLevel,
-  MentorSortOption,
-  MentorSortOrder,
-} from "@/types/mentor";
+export type MentorAvailability = "Available" | "Busy" | "Fully Booked";
+export type ExperienceLevel = "Junior" | "Mid-Level" | "Senior" | "Executive";
 
-export type {
-  Mentor,
-  MentorAvailability,
-  MentorExperienceLevel,
-  MentorSortOption,
-  MentorSortOrder,
-  MentorQueryParams,
-  MentorListResponse,
-  PaginationMeta,
-} from "@/types/mentor";
-
-export const MENTOR_EXPERIENCE_LEVELS: MentorExperienceLevel[] = [
-  "Entry",
-  "Mid",
-  "Senior",
-  "Staff",
-  "Principal",
-  "Executive",
-];
-
-export const MENTOR_AVAILABILITIES: MentorAvailability[] = [
-  "Available",
-  "Busy",
-  "Fully Booked",
-];
-
-export const MENTOR_INDUSTRIES: string[] = [
-  "Design",
-  "Engineering",
-  "Product",
-  "Data & AI",
-  "Career & Leadership",
-  "Marketing",
-];
-
-export const MENTOR_SORT_OPTIONS: {
-  value: MentorSortOption;
-  label: string;
-  defaultOrder: MentorSortOrder;
-}[] = [
-  { value: "rating", label: "Rating", defaultOrder: "desc" },
-  { value: "price", label: "Price", defaultOrder: "asc" },
-  { value: "experience", label: "Experience", defaultOrder: "desc" },
-  { value: "popularity", label: "Popularity", defaultOrder: "desc" },
-];
-
-const EXPERIENCE_RANK: Record<MentorExperienceLevel, number> = {
-  Entry: 1,
-  Mid: 2,
-  Senior: 3,
-  Staff: 4,
-  Principal: 5,
-  Executive: 6,
+export type Mentor = {
+  id: string;
+  name: string;
+  role: string;
+  bio: string;
+  skills: string[];
+  industry: string;
+  experienceLevel: ExperienceLevel;
+  availability: MentorAvailability;
 };
 
 export function sortMentors(
@@ -97,19 +48,9 @@ export const mentors: Mentor[] = [
     avatar: "https://i.pravatar.cc/160?img=47",
     headline: "Senior Product Designer",
     bio: "I help designers build strong portfolios, sharpen product thinking, and grow into leadership.",
-    skills: [
-      "Product Design",
-      "Figma",
-      "UX Research",
-      "Design Systems",
-      "Leadership",
-    ],
+    skills: ["Product Design", "Figma", "UX Research", "Design Systems", "Leadership"],
     industry: "Design",
     experienceLevel: "Senior",
-    experienceYears: 8,
-    rating: 4.9,
-    reviewCount: 42,
-    hourlyRate: 120,
     availability: "Available",
     isFeatured: true,
   },
@@ -119,13 +60,9 @@ export const mentors: Mentor[] = [
     avatar: "https://i.pravatar.cc/160?img=12",
     headline: "Staff Software Engineer",
     bio: "I mentor developers on frontend engineering, technical interviews, and building resilient teams.",
-    skills: ["React", "TypeScript", "System Design", "Accessibility"],
-    industry: "Engineering",
-    experienceLevel: "Staff",
-    experienceYears: 11,
-    rating: 4.8,
-    reviewCount: 58,
-    hourlyRate: 150,
+    skills: ["React", "TypeScript", "System Design", "Accessibility", "Frontend"],
+    industry: "Software Engineering",
+    experienceLevel: "Executive",
     availability: "Busy",
     isFeatured: true,
   },
@@ -135,18 +72,54 @@ export const mentors: Mentor[] = [
     avatar: "https://i.pravatar.cc/160?img=32",
     headline: "Career Coach",
     bio: "I help early-career professionals navigate job searches, career changes, and confident communication.",
-    skills: ["Career Planning", "Interviewing", "Communication", "Networking"],
-    industry: "Career & Leadership",
-    experienceLevel: "Senior",
-    experienceYears: 7,
-    rating: 4.7,
-    reviewCount: 29,
-    hourlyRate: 95,
+    skills: ["Career Planning", "Interviewing", "Communication", "Networking", "Product Management"],
+    industry: "Career Services",
+    experienceLevel: "Mid-Level",
     availability: "Fully Booked",
     isFeatured: false,
+  },
+  {
+    id: "samuel-okafor",
+    name: "Samuel Okafor",
+    role: "DevOps Engineer",
+    bio: "I guide engineers through cloud infrastructure, CI/CD, and reliable platform practices.",
+    skills: ["DevOps", "AWS", "CI/CD", "Kubernetes"],
+    industry: "Software Engineering",
+    experienceLevel: "Senior",
+    availability: "Available",
+  },
+  {
+    id: "lina-park",
+    name: "Lina Park",
+    role: "Backend Engineer",
+    bio: "I help developers master backend systems, APIs, and scalable service design.",
+    skills: ["Backend", "Node.js", "APIs", "Databases"],
+    industry: "Software Engineering",
+    experienceLevel: "Junior",
+    availability: "Available",
+  },
+  {
+    id: "priya-mehta",
+    name: "Priya Mehta",
+    role: "Product Manager",
+    bio: "I mentor aspiring PMs on roadmaps, stakeholder alignment, and product strategy.",
+    skills: ["Product Management", "Strategy", "Roadmapping", "Analytics"],
+    industry: "Product",
+    experienceLevel: "Senior",
+    availability: "Busy",
   },
 ];
 
 export function getMentorById(id: string): Mentor | undefined {
   return mentors.find((mentor) => mentor.id === id);
 }
+
+export const mentorIndustries = Array.from(new Set(mentors.map((m) => m.industry))).sort();
+export const mentorExpertiseOptions = [
+  "Frontend",
+  "Backend",
+  "UI/UX",
+  "Product Management",
+  "DevOps",
+] as const;
+export const experienceLevels: ExperienceLevel[] = ["Junior", "Mid-Level", "Senior", "Executive"];
