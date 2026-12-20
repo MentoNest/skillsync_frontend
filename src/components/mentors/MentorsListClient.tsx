@@ -6,17 +6,22 @@ import HourlyRateFilter, {
   type HourlyRateRange,
 } from "@/components/mentors/HourlyRateFilter";
 import MentorCard from "@/components/mentors/MentorCard";
+import { MentorCardSkeletonGrid } from "@/components/mentors/MentorCardSkeleton";
 
 type MentorsListClientProps = {
   mentors: Mentor[];
   minBound?: number;
   maxBound?: number;
+  isLoading?: boolean;
+  skeletonCount?: number;
 };
 
 export default function MentorsListClient({
   mentors,
   minBound = 0,
   maxBound = 200,
+  isLoading = false,
+  skeletonCount = 6,
 }: MentorsListClientProps) {
   const [rateRange, setRateRange] = useState<HourlyRateRange>({
     minRate: minBound,
@@ -55,11 +60,20 @@ export default function MentorsListClient({
           role="status"
           className="text-sm text-zinc-600 dark:text-zinc-400"
         >
-          Showing {filteredMentors.length} of {mentors.length}{" "}
-          {mentors.length === 1 ? "mentor" : "mentors"}
+          {isLoading
+            ? "Loading mentors..."
+            : `Showing ${filteredMentors.length} of ${mentors.length} ${
+                mentors.length === 1 ? "mentor" : "mentors"
+              }`}
         </p>
 
-        {filteredMentors.length > 0 ? (
+        {isLoading ? (
+          <MentorCardSkeletonGrid
+            count={skeletonCount}
+            columnsClassName="grid-cols-1 md:grid-cols-2"
+            label="Loading mentors"
+          />
+        ) : filteredMentors.length > 0 ? (
           <ul className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {filteredMentors.map((mentor) => (
               <li key={mentor.id}>

@@ -1,19 +1,24 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import MentorCard from "@/components/mentors/MentorCard";
+import { MentorCardSkeletonGrid } from "@/components/mentors/MentorCardSkeleton";
 import MentorFilterSidebar from "@/components/mentors/MentorFilterSidebar";
 import type { ExperienceLevel, Mentor } from "@/lib/mentors";
 import { trackMentorDiscoveryEvent } from "@/lib/analytics/mentorDiscovery";
 
-type MentorDirectoryProps = { mentors: Mentor[] };
+type MentorDirectoryProps = {
+  mentors: Mentor[];
+  isLoading?: boolean;
+  skeletonCount?: number;
+};
 
-function parseList(value: string | null): string[] {
-  if (!value) return [];
-  return value.split(",").map((v) => v.trim()).filter(Boolean);
-}
-
-export default function MentorDirectory({ mentors }: MentorDirectoryProps) {
+export default function MentorDirectory({
+  mentors,
+  isLoading = false,
+  skeletonCount = 6,
+}: MentorDirectoryProps) {
   const [query, setQuery] = useState("");
   const [selectedIndustries, setSelectedIndustries] = useState<string[]>([]);
   const [selectedExpertise, setSelectedExpertise] = useState<string[]>([]);
@@ -31,7 +36,7 @@ export default function MentorDirectory({ mentors }: MentorDirectoryProps) {
   const filteredMentors = useMemo(() => {
     const term = query.trim().toLowerCase();
     return mentors.filter((mentor) => {
-      const matchesQuery = !term || [mentor.name, mentor.role, mentor.bio, mentor.industry, ...mentor.skills].some((value) => value.toLowerCase().includes(term));
+      const matchesQuery = !term || [mentor.name, mentor.role ?? mentor.headline, mentor.bio, mentor.industry, ...mentor.skills].some((value) => value.toLowerCase().includes(term));
       const matchesIndustry = selectedIndustries.length === 0 || selectedIndustries.includes(mentor.industry);
       const matchesExpertise = selectedExpertise.length === 0 || selectedExpertise.some((skill) => mentor.skills.some((mentorSkill) => mentorSkill.toLowerCase() === skill.toLowerCase()));
       const matchesExperience = selectedExperience === null || mentor.experienceLevel === selectedExperience;
@@ -76,8 +81,12 @@ export default function MentorDirectory({ mentors }: MentorDirectoryProps) {
             <input id="mentor-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name, skill, role, or industry" className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100" />
           </div>
           <div className="flex items-center gap-3">
-            <p className="text-sm text-zinc-600 dark:text-zinc-400" aria-live="polite">{filteredMentors.length} {filteredMentors.length === 1 ? "mentor" : "mentors"} found</p>
-            {compareIds.length > 0 && (
+            <p className="text-sm text-zinc-600 dark:text-zinc-400" aria-live="polite">
+              {isLoading
+                ? "Loading mentors..."
+                : `${filteredMentors.length} ${filteredMentors.length === 1 ? "mentor" : "mentors"} found`}
+            </p>
+            {!isLoading && compareIds.length > 0 && (
               <button type="button" onClick={() => { setShowCompare(true); trackMentorDiscoveryEvent({ name: "mentor_compare_open", mentorIds: compareIds }); }} className="rounded-full bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:bg-teal-500 dark:text-zinc-950">
                 Compare ({compareIds.length})
               </button>
@@ -85,11 +94,23 @@ export default function MentorDirectory({ mentors }: MentorDirectoryProps) {
           </div>
         </div>
 
-        {filteredMentors.length > 0 ? (
+        {isLoading ? (
+          <MentorCardSkeletonGrid
+            count={skeletonCount}
+            columnsClassName="grid-cols-1 md:grid-cols-2 xl:grid-cols-3"
+            label="Loading mentors"
+            renderItemFooter={() => (
+              <div className="flex h-5 items-center gap-2">
+                <div className="h-4 w-4 rounded border border-zinc-200 bg-zinc-100 motion-safe:animate-pulse dark:border-zinc-800 dark:bg-zinc-900" />
+                <div className="h-3.5 w-16 rounded-md bg-zinc-100 motion-safe:animate-pulse dark:bg-zinc-900" />
+              </div>
+            )}
+          />
+        ) : filteredMentors.length > 0 ? (
           <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3" aria-label="Mentor cards">
             {filteredMentors.map((mentor) => (
-              <li key={mentor.id} className="space-y-3">
-                <div onClickCapture={() => trackMentorDiscoveryEvent({ name: "mentor_profile_click", mentorId: mentor.id, mentorName: mentor.name })}>
+              <li key={mentor.id} className="flex h-full flex-col space-y-3">
+                <div className="flex-1" onClickCapture={() => trackMentorDiscoveryEvent({ name: "mentor_profile_click", mentorId: mentor.id, mentorName: mentor.name })}>
                   <MentorCard mentor={mentor} />
                 </div>
                 <label className="inline-flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">

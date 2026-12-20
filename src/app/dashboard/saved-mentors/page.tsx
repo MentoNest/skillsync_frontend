@@ -1,8 +1,9 @@
- "use client";
+"use client";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import MentorCard from "@/components/mentors/MentorCard";
+import { MentorCardSkeletonGrid } from "@/components/mentors/MentorCardSkeleton";
 import { mentors } from "@/lib/mentors";
 import { BOOKMARKS_EVENT, readBookmarkedMentorIds } from "@/lib/mentors/bookmarks";
 import { useAuth } from "@/lib/auth/useAuth";
@@ -10,9 +11,13 @@ import { useAuth } from "@/lib/auth/useAuth";
 export default function SavedMentorsPage() {
   const { status } = useAuth();
   const [ids, setIds] = useState<string[]>([]);
+  const [hasLoadedBookmarks, setHasLoadedBookmarks] = useState(false);
 
   useEffect(() => {
-    const sync = () => setIds(readBookmarkedMentorIds());
+    const sync = () => {
+      setIds(readBookmarkedMentorIds());
+      setHasLoadedBookmarks(true);
+    };
     sync();
     window.addEventListener("storage", sync);
     window.addEventListener(BOOKMARKS_EVENT, sync as EventListener);
@@ -23,10 +28,7 @@ export default function SavedMentorsPage() {
   }, []);
 
   const savedMentors = useMemo(() => mentors.filter((m) => ids.includes(m.id)), [ids]);
-
-  if (status === "loading") {
-    return <main className="min-h-screen bg-zinc-50 px-6 py-16 dark:bg-black"><p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">Loading saved mentors?</p></main>;
-  }
+  const isLoading = status === "loading" || !hasLoadedBookmarks;
 
   return (
     <main className="min-h-screen bg-zinc-50 px-6 py-16 dark:bg-black sm:py-20">
@@ -37,7 +39,13 @@ export default function SavedMentorsPage() {
           <p className="mt-4 text-base leading-7 text-zinc-600 dark:text-zinc-400">Mentors you bookmarked for quick access.</p>
         </header>
 
-        {savedMentors.length > 0 ? (
+        {isLoading ? (
+          <MentorCardSkeletonGrid
+            count={3}
+            columnsClassName="grid-cols-1 md:grid-cols-2 xl:grid-cols-3"
+            label="Loading saved mentors"
+          />
+        ) : savedMentors.length > 0 ? (
           <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3" aria-label="Saved mentors">
             {savedMentors.map((mentor) => (
               <li key={mentor.id}>
