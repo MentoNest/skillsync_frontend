@@ -40,7 +40,7 @@ export default function MentorFilterSidebar({
           <button
             type="button"
             onClick={onClearAll}
-            className="text-sm font-medium text-teal-700 underline-offset-2 hover:underline dark:text-teal-300"
+            className="text-sm font-medium text-teal-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:text-teal-300" aria-label="Clear all mentor filters"
           >
             Clear all
           </button>
@@ -59,7 +59,7 @@ export default function MentorFilterSidebar({
                     type="checkbox"
                     checked={checked}
                     onChange={() => onIndustryChange(toggleValue(selectedIndustries, industry))}
-                    className="h-4 w-4 rounded border-zinc-300 text-teal-700 focus:ring-teal-700"
+                    className="h-4 w-4 rounded border-zinc-300 text-teal-700 focus:ring-teal-700 focus:ring-2"
                   />
                   <span>{industry}</span>
                 </label>
@@ -79,7 +79,7 @@ export default function MentorFilterSidebar({
                     type="checkbox"
                     checked={checked}
                     onChange={() => onExpertiseChange(toggleValue(selectedExpertise, skill))}
-                    className="h-4 w-4 rounded border-zinc-300 text-teal-700 focus:ring-teal-700"
+                    className="h-4 w-4 rounded border-zinc-300 text-teal-700 focus:ring-teal-700 focus:ring-2"
                   />
                   <span>{skill}</span>
                 </label>
@@ -98,7 +98,7 @@ export default function MentorFilterSidebar({
                   name="experience-level"
                   checked={selectedExperience === level}
                   onChange={() => onExperienceChange(level)}
-                  className="h-4 w-4 border-zinc-300 text-teal-700 focus:ring-teal-700"
+                  className="h-4 w-4 border-zinc-300 text-teal-700 focus:ring-teal-700 focus:ring-2"
                 />
                 <span>{level}</span>
               </label>
@@ -109,7 +109,7 @@ export default function MentorFilterSidebar({
                 name="experience-level"
                 checked={selectedExperience === null}
                 onChange={() => onExperienceChange(null)}
-                className="h-4 w-4 border-zinc-300 text-teal-700 focus:ring-teal-700"
+                className="h-4 w-4 border-zinc-300 text-teal-700 focus:ring-teal-700 focus:ring-2"
               />
               <span>Any</span>
             </label>
