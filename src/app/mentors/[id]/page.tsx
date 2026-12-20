@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import MentorAvailabilityBadge from "@/components/mentors/MentorAvailabilityBadge";
+import MentorAvatar from "@/components/mentors/MentorAvatar";
+import MentorRating from "@/components/mentors/MentorRating";
 import MentorSkills from "@/components/mentors/MentorSkills";
 import { getMentorById } from "@/lib/mentors";
 
@@ -28,15 +30,13 @@ export default async function MentorProfilePage({
           &larr; All mentors
         </Link>
         <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center">
-          <div
-            aria-hidden="true"
-            className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-teal-100 text-2xl font-semibold text-teal-800 dark:bg-teal-950 dark:text-teal-200"
-          >
-            {mentor.name
-              .split(" ")
-              .map((part) => part[0])
-              .join("")}
-          </div>
+          <MentorAvatar
+            src={mentor.imageUrl}
+            alt={`${mentor.name} profile picture`}
+            name={mentor.name}
+            size="lg"
+            priority
+          />
           <div>
             <h1 className="text-3xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
               {mentor.name}
@@ -44,6 +44,19 @@ export default async function MentorProfilePage({
             <p className="mt-2 text-lg text-zinc-600 dark:text-zinc-400">
               {mentor.role}
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-4">
+              <MentorRating
+                rating={mentor.rating}
+                reviewCount={mentor.reviewCount}
+                size="md"
+              />
+              <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                ${mentor.hourlyRate}
+                <span className="font-normal text-zinc-500 dark:text-zinc-400">
+                  /hr
+                </span>
+              </p>
+            </div>
             <div className="mt-4">
               <MentorAvailabilityBadge
                 availability={mentor.availability}
