@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import FeaturedMentorBadge from "@/components/mentors/FeaturedMentorBadge";
 import MentorAvailabilityBadge from "@/components/mentors/MentorAvailabilityBadge";
+import MentorAvatar from "@/components/mentors/MentorAvatar";
+import MentorRating from "@/components/mentors/MentorRating";
 import MentorSkills from "@/components/mentors/MentorSkills";
 import { getMentorById } from "@/lib/mentors";
 import { fetchMentorById } from "@/lib/mentors/api";

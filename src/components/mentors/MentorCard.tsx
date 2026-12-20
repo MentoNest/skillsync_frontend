@@ -3,10 +3,16 @@ import Link from "next/link";
 import type { Mentor } from "@/types/mentor";
 import FeaturedMentorBadge from "@/components/mentors/FeaturedMentorBadge";
 import MentorAvailabilityBadge from "@/components/mentors/MentorAvailabilityBadge";
+import MentorAvatar from "@/components/mentors/MentorAvatar";
+import MentorRating from "@/components/mentors/MentorRating";
 import MentorSkills from "@/components/mentors/MentorSkills";
 
-type MentorCardProps = {
+export type MentorCardProps = {
   mentor: Mentor;
+  ctaLabel?: string;
+  ctaHref?: string;
+  maxVisibleSkills?: number;
+  className?: string;
 };
 
 function getInitials(name: string): string {
@@ -108,11 +114,11 @@ export default function MentorCard({ mentor }: MentorCardProps) {
       </p>
 
       <div className="mt-5">
-        <MentorSkills skills={mentor.skills} />
+        <MentorSkills skills={mentor.skills} maxVisible={maxVisibleSkills} />
       </div>
 
       <Link
-        href={`/mentors/${mentor.id}`}
+        href={resolvedCtaHref}
         className="mt-6 inline-flex w-fit items-center gap-2 text-sm font-semibold text-teal-700 transition-colors hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 dark:text-teal-300 dark:hover:text-teal-200"
       >
         View {firstName}&apos;s profile
