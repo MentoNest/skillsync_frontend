@@ -1,5 +1,4 @@
-import MentorCard from "@/components/mentors/MentorCard";
-import { mentors } from "@/lib/mentors";
+import MentorListingsClient from "@/components/mentors/MentorListingsClient";
 
 export default function MentorsPage() {
   return (
@@ -17,13 +16,7 @@ export default function MentorsPage() {
             step.
           </p>
         </header>
-        <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {mentors.map((mentor) => (
-            <li key={mentor.id}>
-              <MentorCard mentor={mentor} />
-            </li>
-          ))}
-        </ul>
+        <MentorListingsClient />
       </div>
     </main>
   );
