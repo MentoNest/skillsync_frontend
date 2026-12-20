@@ -17,6 +17,7 @@ import {
 } from "@/lib/mentors";
 import { fetchMentors } from "@/lib/mentors/api";
 import MentorCard from "@/components/mentors/MentorCard";
+import { MentorCardSkeletonGrid } from "@/components/mentors/MentorCardSkeleton";
 import MentorSortSelect from "@/components/mentors/MentorSortSelect";
 
 const DEFAULT_PAGE_SIZE = 9;
@@ -27,36 +28,6 @@ const INITIAL_META: PaginationMeta = {
   total: 0,
   totalPages: 1,
 };
-
-function MentorCardSkeleton() {
-  return (
-    <div
-      aria-hidden="true"
-      className="flex h-full flex-col rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950"
-    >
-      <div className="flex items-start gap-4">
-        <div className="h-14 w-14 shrink-0 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-800" />
-        <div className="flex-1 space-y-2">
-          <div className="h-5 w-36 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-          <div className="h-4 w-48 animate-pulse rounded bg-zinc-100 dark:bg-zinc-900" />
-        </div>
-      </div>
-      <div className="mt-4 flex gap-2">
-        <div className="h-6 w-20 animate-pulse rounded-full bg-zinc-100 dark:bg-zinc-900" />
-        <div className="h-6 w-16 animate-pulse rounded-full bg-zinc-100 dark:bg-zinc-900" />
-      </div>
-      <div className="mt-4 h-10 w-full animate-pulse rounded bg-zinc-100 dark:bg-zinc-900" />
-      <div className="mt-4 flex-1 space-y-2">
-        <div className="h-4 w-full animate-pulse rounded bg-zinc-100 dark:bg-zinc-900" />
-        <div className="h-4 w-5/6 animate-pulse rounded bg-zinc-100 dark:bg-zinc-900" />
-      </div>
-      <div className="mt-5 flex gap-2">
-        <div className="h-6 w-16 animate-pulse rounded-full bg-zinc-100 dark:bg-zinc-900" />
-        <div className="h-6 w-20 animate-pulse rounded-full bg-zinc-100 dark:bg-zinc-900" />
-      </div>
-    </div>
-  );
-}
 
 export default function MentorListingsClient() {
   const [mentors, setMentors] = useState<Mentor[]>([]);
@@ -300,16 +271,11 @@ export default function MentorListingsClient() {
       </div>
 
       {isLoading ? (
-        <div
-          aria-busy="true"
-          role="status"
-          className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
-        >
-          <span className="sr-only">Loading mentor listings</span>
-          {Array.from({ length: 6 }).map((_, index) => (
-            <MentorCardSkeleton key={index} />
-          ))}
-        </div>
+        <MentorCardSkeletonGrid
+          count={meta.limit || DEFAULT_PAGE_SIZE}
+          columnsClassName="grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+          label="Loading mentor listings"
+        />
       ) : error ? (
         <div
           role="alert"

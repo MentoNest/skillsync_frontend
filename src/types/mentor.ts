@@ -2,7 +2,9 @@ export type MentorAvailability = "Available" | "Busy" | "Fully Booked";
 
 export type MentorExperienceLevel =
   | "Entry"
+  | "Junior"
   | "Mid"
+  | "Mid-Level"
   | "Senior"
   | "Staff"
   | "Principal"
@@ -21,6 +23,7 @@ export interface Mentor {
   name: string;
   avatar?: string;
   headline: string;
+  role?: string;
   bio: string;
   skills: string[];
   industry: string;

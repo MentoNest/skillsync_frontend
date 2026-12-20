@@ -27,7 +27,14 @@ function getInitials(name: string): string {
 
 export default memo(MentorCard);
 
-function MentorCard({ mentor }: MentorCardProps) {
+function MentorCard({
+  mentor,
+  ctaLabel,
+  ctaHref,
+  maxVisibleSkills,
+  className = "",
+  showBookmark = true,
+}: MentorCardProps) {
   const firstName = mentor.name.split(" ")[0] ?? mentor.name;
   const resolvedCtaHref = ctaHref ?? `/mentors/${mentor.id}`;
   const resolvedCtaLabel = ctaLabel ?? `View ${firstName}'s profile`;
