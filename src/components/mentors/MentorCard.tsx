@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Mentor } from "@/types/mentor";
@@ -24,7 +25,9 @@ function getInitials(name: string): string {
     .join("");
 }
 
-export default function MentorCard({ mentor }: MentorCardProps) {
+export default memo(MentorCard);
+
+function MentorCard({ mentor }: MentorCardProps) {
   const firstName = mentor.name.split(" ")[0] ?? mentor.name;
 
   return (

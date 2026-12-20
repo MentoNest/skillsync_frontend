@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import MentorCard from "@/components/mentors/MentorCard";
 import MentorFilterSidebar from "@/components/mentors/MentorFilterSidebar";
 import type { ExperienceLevel, Mentor } from "@/lib/mentors";
@@ -40,12 +40,12 @@ export default function MentorDirectory({ mentors }: MentorDirectoryProps) {
     });
   }, [mentors, query, selectedIndustries, selectedExpertise, selectedExperience]);
 
-  const clearAll = () => {
+  const clearAll = useCallback(() => {
     setQuery("");
     setSelectedIndustries([]);
     setSelectedExpertise([]);
     setSelectedExperience(null);
-  };
+  }, []);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
