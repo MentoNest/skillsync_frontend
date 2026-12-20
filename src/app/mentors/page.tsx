@@ -1,5 +1,4 @@
-import MentorsListClient from "@/components/mentors/MentorsListClient";
-import { mentors } from "@/lib/mentors";
+import MentorListingsClient from "@/components/mentors/MentorListingsClient";
 
 export default function MentorsPage() {
   return (
@@ -17,7 +16,7 @@ export default function MentorsPage() {
             step.
           </p>
         </header>
-        <MentorsListClient mentors={mentors} />
+        <MentorListingsClient />
       </div>
     </main>
   );

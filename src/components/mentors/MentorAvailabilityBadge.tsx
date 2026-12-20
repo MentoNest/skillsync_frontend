@@ -1,4 +1,4 @@
-import type { MentorAvailability } from "@/lib/mentors";
+import type { MentorAvailability } from "@/types/mentor";
 
 const availabilityStyles: Record<MentorAvailability, string> = {
   Available:
