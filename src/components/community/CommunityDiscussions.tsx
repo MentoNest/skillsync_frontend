@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { mergeUniqueById, useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { sortPinnedFirst, useModeration } from "@/lib/community/moderation";
+import { sortDiscussions, type DiscussionSortOption } from "@/lib/community/sortDiscussions";
 import CommunityFeedTabs, { type CommunityFeedTab } from "./CommunityFeedTabs";
 import CommunityEmptyState from "./CommunityEmptyState";
 import DiscussionCard from "./DiscussionCard";
 import DiscussionFeed from "./DiscussionFeed";
+import DiscussionSortControl from "./DiscussionSortControl";
 import InfiniteFeedFooter from "./InfiniteFeedFooter";
 import type { CommunityDiscussion } from "./communityDiscussions";
 
@@ -22,6 +24,7 @@ export default function CommunityDiscussions({
   onStartDiscussion,
 }: Props) {
   const [tab, setTab] = useState<CommunityFeedTab>("trending");
+  const [sort, setSort] = useState<DiscussionSortOption>("trending");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const { state: moderation } = useModeration();
 
@@ -34,13 +37,20 @@ export default function CommunityDiscussions({
         : tab === "my-posts"
           ? source.filter((discussion) => discussion.mine)
           : source;
+    const sorted = sortDiscussions(visible, sort);
     // Pinned discussions always sit at the top of the feed.
-    return sortPinnedFirst(visible, moderation.pinnedIds);
-  }, [discussions, tab, moderation.pinnedIds]);
+    return sortPinnedFirst(sorted, moderation.pinnedIds);
+  }, [discussions, tab, sort, moderation.pinnedIds]);
 
-  useEffect(() => {
+  const handleTabChange = useCallback((nextTab: CommunityFeedTab) => {
+    setTab(nextTab);
     setVisibleCount(PAGE_SIZE);
-  }, [tab]);
+  }, []);
+
+  const handleSortChange = useCallback((nextSort: DiscussionSortOption) => {
+    setSort(nextSort);
+    setVisibleCount(PAGE_SIZE);
+  }, []);
 
   const items = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
   const hasMore = visibleCount < filtered.length;
@@ -56,7 +66,10 @@ export default function CommunityDiscussions({
       <h2 id="community-feed-heading" className="sr-only">
         Community discussions
       </h2>
-      <CommunityFeedTabs value={tab} onChange={setTab} />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <CommunityFeedTabs value={tab} onChange={handleTabChange} />
+        <DiscussionSortControl value={sort} onChange={handleSortChange} />
+      </div>
       <div
         id="community-panel"
         role="tabpanel"

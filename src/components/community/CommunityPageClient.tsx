@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import { trackCommunityEvent } from "@/lib/analytics/community";
+import { richTextToPlainText } from "@/lib/community/richText";
 import CommunityDiscussions from "./CommunityDiscussions";
 import CommunityHeroBanner from "./CommunityHeroBanner";
 import { communityDiscussions, type CommunityDiscussion } from "./communityDiscussions";
@@ -61,7 +62,7 @@ export default function CommunityPageClient() {
       likes: 0,
       replies: 0,
       mine: true,
-      excerpt: draft.content,
+      excerpt: richTextToPlainText(draft.content),
     };
     setDiscussions((prev) => [discussion, ...prev]);
     trackCommunityEvent({
