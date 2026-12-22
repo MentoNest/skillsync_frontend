@@ -6,8 +6,9 @@ import CommunityProvider, {
   useCommunity,
 } from "@/components/community/CommunityProvider";
 import DiscussionFeed from "@/components/community/DiscussionFeed";
-import StartDiscussionButton from "@/components/community/StartDiscussionButton";
-import StartDiscussionModal, { type NewDiscussion } from "@/components/community/StartDiscussionModal";
+import UpcomingEventsWidget, {
+  type UpcomingEvent,
+} from "@/components/community/UpcomingEventsWidget";
 
 type Discussion = {
   id: string;
@@ -31,10 +32,26 @@ const DISCUSSIONS: Discussion[] = [
   { id: "3", author: "Aisha Patel", title: "Sharing my career transition roadmap", timestamp: "1d ago", category: "Career", likes: 9, replies: 3, mine: true },
 ];
 
+// Sample data until an events API exists; replace with fetched events.
+const SAMPLE_EVENTS: UpcomingEvent[] = [
+  { id: "mentor-kickoff", title: "Mentorship Kickoff: Setting Goals Together", host: "Maya Chen", startsAt: "2027-01-16T16:00:00Z", registrationCount: 48 },
+  { id: "system-design", title: "System Design Practice Session", host: "Jordan Rivera", startsAt: "2027-02-06T17:00:00Z", registrationCount: 32 },
+  { id: "career-panel", title: "Career Transition Panel with Alumni Mentors", host: "Aisha Patel", startsAt: "2027-02-20T15:00:00Z", registrationCount: 1 },
+  { id: "portfolio-review", title: "Portfolio Review Office Hours", host: "Sam Okafor", startsAt: "2027-03-13T16:00:00Z", registrationCount: 17 },
+];
+
 export default function CommunityPage() {
   const [tab, setTab] = useState<CommunityFeedTab>("trending");
-  const [discussions, setDiscussions] = useState<Discussion[]>(DISCUSSIONS);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [registeredEventIds, setRegisteredEventIds] = useState<string[]>([]);
+  const events = useMemo(
+    () =>
+      SAMPLE_EVENTS.map((event) =>
+        registeredEventIds.includes(event.id)
+          ? { ...event, registrationCount: event.registrationCount + 1 }
+          : event,
+      ),
+    [registeredEventIds],
+  );
   const items = useMemo(() => {
     if (tab === "trending") return discussions.filter((d) => d.trending);
     if (tab === "my-posts") return discussions.filter((d) => d.mine);
@@ -109,27 +126,15 @@ export default function CommunityPage() {
                 {CATEGORIES.map((c) => <li key={c}><span className="inline-block rounded-full bg-zinc-100 px-3 py-1 dark:bg-zinc-900">{c}</span></li>)}
               </ul>
             </div>
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
-              <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">Upcoming Events</h2>
-              {state.events.length > 0 ? (
-                <ul className="mt-3 space-y-4">
-                  {state.events.map((event) => (
-                    <li key={event.id}>
-                      <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{event.title}</p>
-                      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                        <time dateTime={event.startsAt}>{formatEventDate(event.startsAt)}</time>
-                        {" · Hosted by "}{event.host}
-                      </p>
-                      <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                        {event.registrationCount} registered
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">No upcoming events. Check back soon.</p>
-              )}
-            </div>
+            <UpcomingEventsWidget
+              events={events}
+              registeredIds={registeredEventIds}
+              onRegister={(event) =>
+                setRegisteredEventIds((ids) =>
+                  ids.includes(event.id) ? ids : [...ids, event.id],
+                )
+              }
+            />
             <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
               <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">Community Statistics</h2>
               <dl className="mt-3 space-y-2 text-sm">
