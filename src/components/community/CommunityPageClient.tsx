@@ -95,7 +95,10 @@ export default function CommunityPageClient() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div id="community-feed">
-          <CommunityDiscussions discussions={discussions} />
+          <CommunityDiscussions
+            discussions={discussions}
+            onStartDiscussion={openModal}
+          />
         </div>
         <aside className="space-y-6" aria-label="Community sidebar">
           <section aria-labelledby="community-categories-heading" className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
