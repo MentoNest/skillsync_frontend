@@ -29,6 +29,7 @@ export function useAuth() {
   return {
     status,
     user: session?.user ?? null,
+    accessToken: session?.accessToken ?? null,
     logout: () => setSession(null),
   };
 }
