@@ -163,9 +163,12 @@ export default function CommunityLayout() {
                 <DiscussionCard key={discussion.id} discussion={discussion} />
               ))
             ) : (
-              <div className="rounded-xl border border-dashed border-gray-300 bg-white p-12 text-center">
+              <section
+                aria-labelledby="discussion-empty-title"
+                className="rounded-xl border border-dashed border-gray-300 bg-white p-6 text-center sm:p-10"
+              >
                 <svg
-                  className="mx-auto h-12 w-12 text-gray-400"
+                  className="mx-auto h-10 w-10 text-gray-400 sm:h-12 sm:w-12"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -178,20 +181,20 @@ export default function CommunityLayout() {
                     d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
                   />
                 </svg>
-                <h3 className="mt-2 text-base font-semibold text-gray-900">
+                <h3 id="discussion-empty-title" className="mt-3 text-base font-semibold text-gray-900">
                   No discussions found
                 </h3>
-                <p className="mt-1 text-sm text-gray-500">
+                <p role="status" className="mt-1 text-sm text-gray-500">
                   {searchQuery
                     ? `No discussions match "${searchQuery}". Try clearing search filters.`
                     : activeTab === "my-posts"
                     ? "You haven't posted any discussions yet."
                     : "No discussions in this category yet. Be the first to share your thoughts!"}
                 </p>
-                <div className="mt-6">
+                <div className="mt-5 sm:mt-6">
                   <StartDiscussionButton onClick={() => setIsModalOpen(true)} />
                 </div>
-              </div>
+              </section>
             )}
             {!isLoading && !error && discussions.length > 0 && (
               <nav
