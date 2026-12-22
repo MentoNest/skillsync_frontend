@@ -1,4 +1,4 @@
-"use client";
+import CommunityDiscussionFeedClient from "@/components/community/CommunityDiscussionFeedClient";
 
 import { useMemo } from "react";
 import CommunityFeedTabs from "@/components/community/CommunityFeedTabs";
@@ -58,7 +58,9 @@ function CommunityPageContent() {
         <section className="overflow-hidden rounded-3xl bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-500 px-6 py-10 text-white shadow-sm sm:px-10">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-50/90">Community</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Learn and grow together</h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-teal-50/90">Ask questions, share experiences, and connect with mentors and mentees.</p>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-teal-50/90">
+            Ask questions, share experiences, and connect with mentors and mentees.
+          </p>
         </section>
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
