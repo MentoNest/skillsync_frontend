@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CtaSection from "@/components/landing/CtaSection";
+import LandingHero from "@/components/landing/LandingHero";
 import LearningResources from "@/components/landing/LearningResources";
 import PlatformStats from "@/components/landing/PlatformStats";
 import Testimonials from "@/components/landing/Testimonials";
@@ -20,7 +21,7 @@ export default function Home() {
         tabIndex={-1}
         className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip break-words"
       >
-        <h1 className="sr-only">SkillSync: mentorship and learning resources</h1>
+        <LandingHero />
         <WhyChooseUs />
         <section
           aria-labelledby="mentor-section-heading"

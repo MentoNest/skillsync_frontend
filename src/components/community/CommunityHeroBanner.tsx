@@ -1,3 +1,4 @@
+import Link from "next/link";
 import StartDiscussionButton from "./StartDiscussionButton";
 
 type Props = {
@@ -18,7 +19,16 @@ export default function CommunityHeroBanner({
         <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
         <p className="mt-4 text-base leading-7 text-teal-50/90">{description}</p>
         <div className="mt-6">
-          <StartDiscussionButton onClick={onStartDiscussion} />
+          {onStartDiscussion ? (
+            <StartDiscussionButton onClick={onStartDiscussion} />
+          ) : (
+            <Link
+              href="/community#community-feed"
+              className="inline-flex items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-teal-800 shadow-sm transition-colors hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+            >
+              Explore discussions
+            </Link>
+          )}
         </div>
       </div>
     </section>
