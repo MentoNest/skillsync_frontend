@@ -1,48 +1,50 @@
-export type CommunityDiscussionTab = "trending" | "latest" | "my-posts";
+export type CommunityTab = "trending" | "latest" | "my-posts";
 
-export type CommunityDiscussionSort = "latest" | "top" | "trending";
-
-export type CommunityDiscussionOrder = "asc" | "desc";
-
-export interface CommunityDiscussionAuthor {
-  name: string;
-  avatarSrc?: string | null;
-}
-
-export interface CommunityDiscussion {
+export type CommunityDiscussion = {
   id: string;
+  author: string;
   title: string;
-  href?: string;
-  excerpt?: string;
-  author: CommunityDiscussionAuthor | string;
-  timestamp?: string;
-  createdAt?: string;
+  /** Display timestamp, e.g. "2h ago". */
+  timestamp: string;
+  /** Category name, matching a CommunityCategory name. */
   category: string;
   likes: number;
   replies: number;
-  isTrending?: boolean;
   trending?: boolean;
   mine?: boolean;
-}
+  excerpt?: string;
+  tags?: string[];
+};
 
-export interface CommunityDiscussionQueryParams {
-  page?: number;
-  limit?: number;
-  search?: string;
-  categories?: string[];
-  tab?: CommunityDiscussionTab;
-  sort?: CommunityDiscussionSort;
-  order?: CommunityDiscussionOrder;
-}
+export type CommunityCategory = {
+  id: string;
+  name: string;
+};
 
-export interface PaginationMeta {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
+export type CommunityEvent = {
+  id: string;
+  title: string;
+  host: string;
+  /** ISO 8601 date-time string. */
+  startsAt: string;
+  registrationCount: number;
+};
 
-export interface CommunityDiscussionListResponse {
-  data: CommunityDiscussion[];
-  meta: PaginationMeta;
-}
+export type CommunityFilters = {
+  tab: CommunityTab;
+  /** Selected category name, or null for all categories. */
+  category: string | null;
+  search: string;
+};
+
+export type CommunitySort = "recent" | "likes" | "replies";
+
+export type CommunityState = {
+  discussions: CommunityDiscussion[];
+  categories: CommunityCategory[];
+  events: CommunityEvent[];
+  filters: CommunityFilters;
+  sort: CommunitySort;
+  isLoading: boolean;
+  error: string | null;
+};
