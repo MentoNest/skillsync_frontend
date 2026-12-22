@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { memo } from "react";
 import DiscussionEngagementBar from "./DiscussionEngagementBar";
+import { LockedBadge, PinnedBadge } from "./ModerationBadges";
 import AuthorAvatar from "./AuthorAvatar";
 import DiscussionMetadata from "./DiscussionMetadata";
 import TrendingDiscussionBadge from "./TrendingDiscussionBadge";
@@ -16,6 +17,8 @@ export type DiscussionCardProps = {
   likes: number;
   replies: number;
   isTrending?: boolean;
+  isPinned?: boolean;
+  isLocked?: boolean;
   excerpt?: string;
   /** 1-based position within the feed (ARIA feed pattern). */
   position?: number;
@@ -34,6 +37,8 @@ function DiscussionCard({
   likes,
   replies,
   isTrending = false,
+  isPinned = false,
+  isLocked = false,
   excerpt,
   position,
   setSize,
@@ -66,8 +71,12 @@ function DiscussionCard({
             </h3>
           </div>
         </div>
-        {isTrending && (
-          <TrendingDiscussionBadge />
+        {(isPinned || isLocked || isTrending) && (
+          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+            {isPinned && <PinnedBadge />}
+            {isLocked && <LockedBadge />}
+            {isTrending && <TrendingDiscussionBadge />}
+          </div>
         )}
       </div>
 

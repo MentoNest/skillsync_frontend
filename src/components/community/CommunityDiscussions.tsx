@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { mergeUniqueById, useInfiniteScroll } from "@/hooks/useInfiniteScroll";
+import { sortPinnedFirst, useModeration } from "@/lib/community/moderation";
 import CommunityFeedTabs, { type CommunityFeedTab } from "./CommunityFeedTabs";
 import DiscussionCard from "./DiscussionCard";
 import DiscussionFeed from "./DiscussionFeed";
@@ -17,14 +18,20 @@ type Props = {
 export default function CommunityDiscussions({ discussions }: Props) {
   const [tab, setTab] = useState<CommunityFeedTab>("trending");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const { state: moderation } = useModeration();
 
   // De-duplicate source data so a repeated id can never render twice.
   const filtered = useMemo(() => {
     const source = mergeUniqueById([], discussions);
-    if (tab === "trending") return source.filter((discussion) => discussion.trending);
-    if (tab === "my-posts") return source.filter((discussion) => discussion.mine);
-    return source;
-  }, [discussions, tab]);
+    const visible =
+      tab === "trending"
+        ? source.filter((discussion) => discussion.trending)
+        : tab === "my-posts"
+          ? source.filter((discussion) => discussion.mine)
+          : source;
+    // Pinned discussions always sit at the top of the feed.
+    return sortPinnedFirst(visible, moderation.pinnedIds);
+  }, [discussions, tab, moderation.pinnedIds]);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -68,6 +75,8 @@ export default function CommunityDiscussions({ discussions }: Props) {
                   likes={discussion.likes}
                   replies={discussion.replies}
                   isTrending={discussion.trending}
+                  isPinned={moderation.pinnedIds.includes(discussion.id)}
+                  isLocked={moderation.lockedIds.includes(discussion.id)}
                   excerpt={discussion.excerpt}
                   position={index + 1}
                   setSize={filtered.length}
