@@ -1,7 +1,9 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import CategoryFilter from './CategoryFilter';
 import { SORT_OPTIONS, type SortOrder, DEFAULT_FILTER_STATE } from '@/lib/filters';
+import { useDebounce } from '@/hooks/useDebounce';
 
 interface Props {
   category: string | null;
@@ -22,6 +24,19 @@ export default function FilterBar({
   onSearchChange,
   onReset,
 }: Props) {
+  const [localSearch, setLocalSearch] = useState(search);
+  const debouncedSearch = useDebounce(localSearch, 300);
+
+  // Update parent when debounced value changes
+  useEffect(() => {
+    onSearchChange(debouncedSearch);
+  }, [debouncedSearch, onSearchChange]);
+
+  // Sync local state when prop changes (e.g., on reset)
+  useEffect(() => {
+    setLocalSearch(search);
+  }, [search]);
+
   const hasActiveFilters = category !== null || sort !== 'latest' || search !== '';
 
   return (
@@ -38,9 +53,9 @@ export default function FilterBar({
           </svg>
           <input
             type="text"
-            placeholder="Search discussions..."
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search discussions by title, content, author, or category..."
+            value={localSearch}
+            onChange={(e) => setLocalSearch(e.target.value)}
             className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
           />
         </div>

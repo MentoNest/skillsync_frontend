@@ -33,7 +33,12 @@ export const DEFAULT_FILTER_STATE: FilterState = {
   search: '',
 };
 
-export function filterDiscussions<T extends { category?: string; title?: string }>(
+export function filterDiscussions<T extends { 
+  category?: string; 
+  title?: string; 
+  content?: string; 
+  author?: { name?: string } 
+}>(
   items: T[],
   filters: FilterState
 ): T[] {
@@ -45,9 +50,14 @@ export function filterDiscussions<T extends { category?: string; title?: string 
 
   if (filters.search) {
     const query = filters.search.toLowerCase();
-    result = result.filter((item) =>
-      item.title?.toLowerCase().includes(query)
-    );
+    result = result.filter((item) => {
+      const titleMatch = item.title?.toLowerCase().includes(query);
+      const contentMatch = item.content?.toLowerCase().includes(query);
+      const authorMatch = item.author?.name?.toLowerCase().includes(query);
+      const categoryMatch = item.category?.toLowerCase().includes(query);
+      
+      return titleMatch || contentMatch || authorMatch || categoryMatch;
+    });
   }
 
   return result;
