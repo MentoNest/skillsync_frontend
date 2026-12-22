@@ -91,11 +91,25 @@ export function selectVisibleDiscussions(
     return matchesSearch(discussion, search);
   });
 
-  if (state.sort === "likes") {
+  if (state.sort === "likes" || state.sort === "most-liked") {
     return [...visible].sort((a, b) => b.likes - a.likes);
   }
-  if (state.sort === "replies") {
+  if (state.sort === "replies" || state.sort === "most-replies") {
     return [...visible].sort((a, b) => b.replies - a.replies);
+  }
+  if (state.sort === "trending") {
+    return [...visible].sort((a, b) => {
+      const aScore = (a.trending ?? a.isTrending ? 1_000_000 : 0) + a.likes + a.replies * 2;
+      const bScore = (b.trending ?? b.isTrending ? 1_000_000 : 0) + b.likes + b.replies * 2;
+      return bScore - aScore;
+    });
+  }
+  if (state.sort === "latest") {
+    return [...visible].sort((a, b) => {
+      const aMs = a.createdAt ? Date.parse(a.createdAt) || 0 : 0;
+      const bMs = b.createdAt ? Date.parse(b.createdAt) || 0 : 0;
+      return bMs - aMs;
+    });
   }
   return visible;
 }
