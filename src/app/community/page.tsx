@@ -19,6 +19,23 @@ export default function CommunityPage() {
           <CommunitySidebar />
         </div>
       </div>
+
+      <StartDiscussionModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onPublish={handlePublish}
+        categories={CATEGORIES}
+      />
     </main>
+  );
+}
+
+export default function CommunityPage() {
+  return (
+    <CommunityProvider
+      initialState={{ discussions: DISCUSSIONS, categories: CATEGORIES, events: EVENTS }}
+    >
+      <CommunityPageContent />
+    </CommunityProvider>
   );
 }
