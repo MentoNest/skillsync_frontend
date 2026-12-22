@@ -59,9 +59,13 @@ export function communityReducer(
 function matchesSearch(discussion: CommunityDiscussion, search: string): boolean {
   const query = search.trim().toLowerCase();
   if (!query) return true;
+  const authorName =
+    typeof discussion.author === "string"
+      ? discussion.author
+      : discussion.author.name;
   const haystacks = [
     discussion.title,
-    discussion.author,
+    authorName,
     discussion.category,
     discussion.excerpt ?? "",
     ...(discussion.tags ?? []),

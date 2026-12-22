@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { memo } from "react";
 import DiscussionEngagementBar from "./DiscussionEngagementBar";
@@ -5,6 +7,11 @@ import { LockedBadge, PinnedBadge } from "./ModerationBadges";
 import AuthorAvatar from "./AuthorAvatar";
 import DiscussionMetadata from "./DiscussionMetadata";
 import TrendingDiscussionBadge from "./TrendingDiscussionBadge";
+
+export type DiscussionUpdate = {
+  title: string;
+  excerpt: string;
+};
 
 export type DiscussionCardProps = {
   id: string;
@@ -82,6 +89,15 @@ function DiscussionCard({
 
       {excerpt && <p className="mt-3 text-sm leading-6 text-zinc-700 dark:text-zinc-300">{excerpt}</p>}
 
+      {canEdit && !isEditing && (
+        <button
+          type="button"
+          onClick={beginEditing}
+          className="mt-4 text-sm font-semibold text-teal-700 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:text-teal-300 dark:hover:text-teal-200"
+        >
+          Edit
+        </button>
+      )}
       <DiscussionMetadata timestamp={timestamp} dateTime={dateTime} category={category} likes={likes} replies={replies} />
       <DiscussionEngagementBar discussionId={id} title={title} likes={likes} href={href} />
     </article>

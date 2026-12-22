@@ -2,6 +2,7 @@ import type {
   CommunityDiscussion,
   CommunityDiscussionListResponse,
   CommunityDiscussionQueryParams,
+  CommunityDiscussionUpdate,
 } from "@/types/community";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
@@ -131,4 +132,35 @@ async function requestCommunityDiscussions(
   }
 
   return normalizeResponse(body, params);
+}
+
+export async function updateCommunityDiscussion(
+  id: string,
+  update: CommunityDiscussionUpdate,
+  options?: { accessToken?: string | null; signal?: AbortSignal },
+): Promise<void> {
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_URL}/community/discussions/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        ...(options?.accessToken
+          ? { Authorization: `Bearer ${options.accessToken}` }
+          : {}),
+      },
+      body: JSON.stringify(update),
+      signal: options?.signal,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") throw error;
+    throw new Error("Could not reach the server. Check your connection and try again.");
+  }
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new Error(buildErrorMessage(body, "Unable to update the discussion. Please try again."));
+  }
 }
