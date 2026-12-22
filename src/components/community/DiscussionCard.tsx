@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import AuthorAvatar from "./AuthorAvatar";
+import DiscussionMetadata from "./DiscussionMetadata";
+import TrendingDiscussionBadge from "./TrendingDiscussionBadge";
 
 export type DiscussionUpdate = {
   title: string;
@@ -15,6 +17,7 @@ export type DiscussionCardProps = {
   href?: string;
   author: { name: string; avatarSrc?: string | null };
   timestamp: string;
+  dateTime: string;
   category: string;
   likes: number;
   replies: number;
@@ -30,6 +33,7 @@ export default function DiscussionCard({
   href,
   author,
   timestamp,
+  dateTime,
   category,
   likes,
   replies,
@@ -80,25 +84,27 @@ export default function DiscussionCard({
   }
 
   return (
-    <article className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-950">
+    <article id={`discussion-${id}`} className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-950">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
           <AuthorAvatar name={author.name} src={author.avatarSrc} size="md" />
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-              <span className="font-medium text-zinc-900 dark:text-zinc-100">{author.name}</span>
-              <span aria-hidden="true" className="text-zinc-400">?</span>
-              <time className="text-zinc-500 dark:text-zinc-400">{timestamp}</time>
-            </div>
-            <Link href={resolvedHref} className="mt-1 block text-base font-semibold text-zinc-950 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:text-zinc-50 dark:hover:text-teal-300">
-              {title}
-            </Link>
+            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{author.name}</p>
+            {href ? (
+              <Link href={href} className="mt-1 block text-base font-semibold text-zinc-950 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:text-zinc-50 dark:hover:text-teal-300">
+                {title}
+              </Link>
+            ) : (
+              <h2 className="mt-1 text-base font-semibold text-zinc-950 dark:text-zinc-50">{title}</h2>
+            )}
           </div>
         </div>
         {isTrending && !isEditing && (
           <span className="inline-flex shrink-0 items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900">
             Trending
           </span>
+        {isTrending && (
+          <TrendingDiscussionBadge />
         )}
       </div>
 
@@ -180,6 +186,7 @@ export default function DiscussionCard({
           Edit
         </button>
       )}
+      <DiscussionMetadata timestamp={timestamp} dateTime={dateTime} category={category} likes={likes} replies={replies} />
     </article>
   );
 }
