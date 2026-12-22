@@ -1,0 +1,108 @@
+import type {
+  CommunityDiscussion,
+  CommunityDiscussionListResponse,
+  CommunityDiscussionQueryParams,
+} from "@/types/community";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
+
+function buildErrorMessage(body: unknown, fallback: string): string {
+  const message = (body as { message?: string | string[] } | null)?.message;
+  if (Array.isArray(message)) return message.join(" ") || fallback;
+  if (typeof message === "string" && message.trim().length > 0) return message;
+  return fallback;
+}
+
+function buildQueryString(params: CommunityDiscussionQueryParams = {}): string {
+  const searchParams = new URLSearchParams();
+  if (params.page !== undefined) searchParams.set("page", String(params.page));
+  if (params.limit !== undefined) searchParams.set("limit", String(params.limit));
+  if (params.search?.trim()) searchParams.set("search", params.search.trim());
+  if (params.tab) searchParams.set("tab", params.tab);
+  if (params.sort) searchParams.set("sort", params.sort);
+  if (params.order) searchParams.set("order", params.order);
+  const categories = params.categories?.filter((c) => c.trim().length > 0) ?? [];
+  for (const category of categories) searchParams.append("category", category);
+  const query = searchParams.toString();
+  return query ? `?${query}` : "";
+}
+
+function normalizeResponse(
+  body: unknown,
+  params: CommunityDiscussionQueryParams,
+): CommunityDiscussionListResponse {
+  const page = params.page ?? 1;
+  const limit = params.limit ?? 10;
+
+  if (Array.isArray(body)) {
+    const data = body as CommunityDiscussion[];
+    const total = data.length;
+    return {
+      data,
+      meta: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+    };
+  }
+
+  const record = (body ?? {}) as Record<string, unknown>;
+  const rawList = Array.isArray(record.data)
+    ? (record.data as CommunityDiscussion[])
+    : Array.isArray(record.discussions)
+      ? (record.discussions as CommunityDiscussion[])
+      : Array.isArray(record.items)
+        ? (record.items as CommunityDiscussion[])
+        : [];
+
+  const metaObj =
+    record.meta && typeof record.meta === "object"
+      ? (record.meta as Record<string, unknown>)
+      : {};
+
+  const resolvedTotal =
+    typeof metaObj.total === "number" ? metaObj.total : typeof record.total === "number" ? record.total : rawList.length;
+  const resolvedPage =
+    typeof metaObj.page === "number" ? metaObj.page : typeof record.page === "number" ? record.page : page;
+  const resolvedLimit =
+    typeof metaObj.limit === "number" ? metaObj.limit : typeof record.limit === "number" ? record.limit : limit;
+  const resolvedTotalPages =
+    typeof metaObj.totalPages === "number"
+      ? metaObj.totalPages
+      : typeof record.totalPages === "number"
+        ? record.totalPages
+        : Math.max(1, Math.ceil(resolvedTotal / Math.max(1, resolvedLimit)));
+
+  return {
+    data: rawList,
+    meta: {
+      page: resolvedPage,
+      limit: resolvedLimit,
+      total: resolvedTotal,
+      totalPages: resolvedTotalPages,
+    },
+  };
+}
+
+export async function fetchCommunityDiscussions(
+  params: CommunityDiscussionQueryParams = {},
+  options?: { signal?: AbortSignal },
+): Promise<CommunityDiscussionListResponse> {
+  const query = buildQueryString(params);
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_URL}/community/discussions${query}`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal: options?.signal,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") throw error;
+    throw new Error("Could not reach the server. Check your connection and try again.");
+  }
+
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(buildErrorMessage(body, "Unable to load discussions right now. Please try again."));
+  }
+
+  return normalizeResponse(body, params);
+}

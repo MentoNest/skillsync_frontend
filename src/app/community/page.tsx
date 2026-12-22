@@ -1,7 +1,10 @@
-"use client";
+import CommunityDiscussionFeedClient from "@/components/community/CommunityDiscussionFeedClient";
 
-import { useMemo, useState } from "react";
-import CommunityFeedTabs, { type CommunityFeedTab } from "@/components/community/CommunityFeedTabs";
+import { useMemo } from "react";
+import CommunityFeedTabs from "@/components/community/CommunityFeedTabs";
+import CommunityProvider, {
+  useCommunity,
+} from "@/components/community/CommunityProvider";
 import DiscussionFeed from "@/components/community/DiscussionFeed";
 import UpcomingEventsWidget, {
   type UpcomingEvent,
@@ -17,7 +20,11 @@ type Discussion = {
   replies: number;
   trending?: boolean;
   mine?: boolean;
+  content?: string;
+  tags?: string[];
 };
+
+const CATEGORIES = ["Mentorship", "Engineering", "Design", "Career"];
 
 const DISCUSSIONS: Discussion[] = [
   { id: "1", author: "Maya Chen", title: "How do you structure your first mentorship session?", timestamp: "2h ago", category: "Mentorship", likes: 24, replies: 8, trending: true },
@@ -46,10 +53,29 @@ export default function CommunityPage() {
     [registeredEventIds],
   );
   const items = useMemo(() => {
-    if (tab === "trending") return DISCUSSIONS.filter((d) => d.trending);
-    if (tab === "my-posts") return DISCUSSIONS.filter((d) => d.mine);
-    return DISCUSSIONS;
-  }, [tab]);
+    if (tab === "trending") return discussions.filter((d) => d.trending);
+    if (tab === "my-posts") return discussions.filter((d) => d.mine);
+    return discussions;
+  }, [tab, discussions]);
+
+  function handlePublish(discussion: NewDiscussion) {
+    setDiscussions((prev) => [
+      {
+        id: `new-${Date.now()}`,
+        author: "You",
+        title: discussion.title,
+        timestamp: "Just now",
+        category: discussion.category,
+        likes: 0,
+        replies: 0,
+        mine: true,
+        content: discussion.content,
+        tags: discussion.tags,
+      },
+      ...prev,
+    ]);
+    setTab("latest");
+  }
 
   return (
     <main className="min-h-screen bg-zinc-50 px-6 py-16 dark:bg-black sm:py-20">
@@ -58,6 +84,9 @@ export default function CommunityPage() {
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-50/90">Community</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Learn and grow together</h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-teal-50/90">Ask questions, share experiences, and connect with mentors and mentees.</p>
+          <div className="mt-6">
+            <StartDiscussionButton aria-haspopup="dialog" onClick={() => setModalOpen(true)} />
+          </div>
         </section>
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -72,15 +101,21 @@ export default function CommunityPage() {
                       <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">{d.category}</span>
                     </div>
                     <h2 className="mt-2 text-base font-semibold text-zinc-950 dark:text-zinc-50">{d.title}</h2>
+                    {d.content ? <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{d.content}</p> : null}
+                    {d.tags && d.tags.length > 0 ? (
+                      <ul className="mt-3 flex flex-wrap gap-2" aria-label="Tags">
+                        {d.tags.map((tag) => (
+                          <li key={tag} className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 dark:bg-teal-950 dark:text-teal-200">{tag}</li>
+                        ))}
+                      </ul>
+                    ) : null}
                     <div className="mt-4 flex gap-4 text-sm text-zinc-600 dark:text-zinc-400">
                       <span>{d.likes} likes</span>
                       <span>{d.replies} replies</span>
                     </div>
-                  </article>
-                )) : (
-                  <p className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400">No discussions yet.</p>
-                )}
-              </DiscussionFeed>
+                  )}
+                </DiscussionFeed>
+              )}
             </div>
           </section>
 
@@ -88,7 +123,7 @@ export default function CommunityPage() {
             <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
               <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">Categories</h2>
               <ul className="mt-3 space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
-                {['Mentorship','Engineering','Design','Career'].map((c) => <li key={c}><span className="inline-block rounded-full bg-zinc-100 px-3 py-1 dark:bg-zinc-900">{c}</span></li>)}
+                {CATEGORIES.map((c) => <li key={c}><span className="inline-block rounded-full bg-zinc-100 px-3 py-1 dark:bg-zinc-900">{c}</span></li>)}
               </ul>
             </div>
             <UpcomingEventsWidget
@@ -111,6 +146,23 @@ export default function CommunityPage() {
           </aside>
         </div>
       </div>
+
+      <StartDiscussionModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onPublish={handlePublish}
+        categories={CATEGORIES}
+      />
     </main>
+  );
+}
+
+export default function CommunityPage() {
+  return (
+    <CommunityProvider
+      initialState={{ discussions: DISCUSSIONS, categories: CATEGORIES, events: EVENTS }}
+    >
+      <CommunityPageContent />
+    </CommunityProvider>
   );
 }
