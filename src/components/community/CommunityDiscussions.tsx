@@ -34,6 +34,7 @@ export default function CommunityDiscussions({ discussions }: Props) {
               key={discussion.id}
               id={discussion.id}
               title={discussion.title}
+              href={discussion.id.startsWith("local-") ? undefined : `/community/${discussion.id}`}
               author={{ name: discussion.author }}
               timestamp={discussion.timestamp}
               dateTime={discussion.dateTime}

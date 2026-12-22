@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import CommunityFeedTabs, { type CommunityFeedTab } from "@/components/community/CommunityFeedTabs";
 import DiscussionCard from "@/components/community/DiscussionCard";
 import DiscussionFeed from "@/components/community/DiscussionFeed";
@@ -46,10 +46,6 @@ export default function CommunityDiscussionFeedClient() {
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
-  useEffect(() => {
-    setPage(1);
-  }, [tab, sort, selectedCategories]);
-
   const query = useMemo(() => {
     const mapped = mapSort(tab, sort);
     return {
@@ -84,7 +80,15 @@ export default function CommunityDiscussionFeedClient() {
     return () => controller.abort();
   }, [query, reloadKey]);
 
+  // Reset pagination in the same update as the filter change so only one
+  // request fires (a separate reset effect caused a redundant fetch).
+  const changeTab = useCallback((next: CommunityFeedTab) => {
+    setTab(next);
+    setPage(1);
+  }, []);
+
   function toggleCategory(category: string) {
+    setPage(1);
     setSelectedCategories((prev) =>
       prev.includes(category) ? prev.filter((c) => c !== category) : [...prev, category],
     );
@@ -94,7 +98,7 @@ export default function CommunityDiscussionFeedClient() {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section aria-label="Community feed" className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <CommunityFeedTabs value={tab} onChange={setTab} />
+          <CommunityFeedTabs value={tab} onChange={changeTab} />
           <div className="flex items-center gap-3">
             <label htmlFor="discussion-sort" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
               Sort
@@ -102,7 +106,10 @@ export default function CommunityDiscussionFeedClient() {
             <select
               id="discussion-sort"
               value={sort}
-              onChange={(e) => setSort(e.target.value as CommunityDiscussionSort)}
+              onChange={(e) => {
+                setSort(e.target.value as CommunityDiscussionSort);
+                setPage(1);
+              }}
               className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
             >
               <option value="latest">Latest</option>
@@ -212,7 +219,10 @@ export default function CommunityDiscussionFeedClient() {
             {selectedCategories.length > 0 && (
               <button
                 type="button"
-                onClick={() => setSelectedCategories([])}
+                onClick={() => {
+                  setPage(1);
+                  setSelectedCategories([]);
+                }}
                 className="text-sm font-medium text-teal-700 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:text-teal-300 dark:hover:text-teal-200"
               >
                 Clear

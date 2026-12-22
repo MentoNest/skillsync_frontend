@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import { useId } from "react";
+import { useMemo, useId } from "react";
 
 export type UpcomingEvent = {
   id: string;
@@ -71,14 +73,18 @@ const ctaClassName =
 export default function UpcomingEventsWidget({
   events,
   limit = 3,
-  now = new Date(),
+  now,
   onRegister,
-  registeredIds = [],
+  registeredIds,
   className = "",
 }: UpcomingEventsWidgetProps) {
   const headingId = useId();
-  const upcoming = getUpcomingEvents(events, now, limit);
-  const registered = new Set(registeredIds);
+  const nowMs = now?.getTime();
+  const upcoming = useMemo(
+    () => getUpcomingEvents(events, nowMs === undefined ? new Date() : new Date(nowMs), limit),
+    [events, nowMs, limit],
+  );
+  const registered = useMemo(() => new Set(registeredIds ?? []), [registeredIds]);
 
   return (
     <section

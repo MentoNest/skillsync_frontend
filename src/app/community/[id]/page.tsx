@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AuthorAvatar from "@/components/community/AuthorAvatar";
 import DiscussionCommentsSection from "@/components/community/DiscussionCommentsSection";
+import DiscussionEngagementBar from "@/components/community/DiscussionEngagementBar";
+import DiscussionReplyForm from "@/components/community/DiscussionReplyForm";
+import DiscussionViewTracker from "@/components/community/DiscussionViewTracker";
 import {
   SAMPLE_COMMENTS_BY_DISCUSSION_ID,
   SAMPLE_DISCUSSIONS,
@@ -23,6 +26,7 @@ export default async function DiscussionPage({ params }: DiscussionPageProps) {
 
   return (
     <main className="min-h-screen bg-zinc-50 px-6 py-16 dark:bg-black sm:py-20">
+      <DiscussionViewTracker discussionId={discussion.id} category={discussion.category} />
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
         <Link
           href="/community"
@@ -61,9 +65,11 @@ export default async function DiscussionPage({ params }: DiscussionPageProps) {
             <span>{discussion.likes} likes</span>
             <span>{discussion.replies} replies</span>
           </div>
+          <DiscussionEngagementBar discussionId={discussion.id} title={discussion.title} likes={discussion.likes} />
         </article>
 
         <DiscussionCommentsSection comments={comments} />
+        <DiscussionReplyForm discussionId={discussion.id} />
       </div>
     </main>
   );

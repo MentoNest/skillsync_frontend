@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { memo } from "react";
+import DiscussionEngagementBar from "./DiscussionEngagementBar";
 import AuthorAvatar from "./AuthorAvatar";
 import DiscussionMetadata from "./DiscussionMetadata";
 import TrendingDiscussionBadge from "./TrendingDiscussionBadge";
@@ -17,7 +19,7 @@ export type DiscussionCardProps = {
   excerpt?: string;
 };
 
-export default function DiscussionCard({
+function DiscussionCard({
   id,
   title,
   href,
@@ -54,6 +56,10 @@ export default function DiscussionCard({
       {excerpt && <p className="mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{excerpt}</p>}
 
       <DiscussionMetadata timestamp={timestamp} dateTime={dateTime} category={category} likes={likes} replies={replies} />
+      <DiscussionEngagementBar discussionId={id} title={title} likes={likes} href={href} />
     </article>
   );
 }
+
+// Memoized: feed re-renders (tab/sort/loading changes) skip unchanged cards.
+export default memo(DiscussionCard);
