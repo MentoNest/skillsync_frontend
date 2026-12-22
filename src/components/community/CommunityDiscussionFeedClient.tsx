@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import CommunityFeedTabs, { type CommunityFeedTab } from "@/components/community/CommunityFeedTabs";
 import DiscussionCard from "@/components/community/DiscussionCard";
 import DiscussionFeed from "@/components/community/DiscussionFeed";
-import { fetchCommunityDiscussions } from "@/lib/community/api";
+import { fetchCommunityDiscussions, updateCommunityDiscussion } from "@/lib/community/api";
+import { useAuth } from "@/lib/auth/useAuth";
 import type { CommunityDiscussion, CommunityDiscussionSort, PaginationMeta } from "@/types/community";
 
 const CATEGORIES = ["Mentorship", "Engineering", "Design", "Career"] as const;
@@ -36,6 +37,7 @@ function mapSort(tab: CommunityFeedTab, sort: CommunityDiscussionSort): { tab: C
 }
 
 export default function CommunityDiscussionFeedClient() {
+  const { user, accessToken } = useAuth();
   const [tab, setTab] = useState<CommunityFeedTab>("trending");
   const [sort, setSort] = useState<CommunityDiscussionSort>("latest");
   const [page, setPage] = useState(1);
@@ -88,6 +90,31 @@ export default function CommunityDiscussionFeedClient() {
     setSelectedCategories((prev) =>
       prev.includes(category) ? prev.filter((c) => c !== category) : [...prev, category],
     );
+  }
+
+  async function handleSave(
+    discussionId: string,
+    update: { title: string; excerpt: string },
+  ): Promise<void> {
+    const previous = items.find((item) => item.id === discussionId);
+    if (!previous) return;
+
+    setItems((current) =>
+      current.map((item) =>
+        item.id === discussionId ? { ...item, ...update } : item,
+      ),
+    );
+
+    try {
+      await updateCommunityDiscussion(discussionId, update, { accessToken });
+    } catch (error) {
+      setItems((current) =>
+        current.map((item) =>
+          item.id === discussionId ? previous : item,
+        ),
+      );
+      throw error;
+    }
   }
 
   return (
@@ -156,6 +183,11 @@ export default function CommunityDiscussionFeedClient() {
             <DiscussionFeed>
               {items.map((d) => {
                 const author = normalizeAuthor(d.author);
+                const authorId =
+                  typeof d.author === "string" ? d.authorId : d.author.id ?? d.authorId;
+                const canEdit =
+                  Boolean(d.mine) ||
+                  (Boolean(user?.id) && authorId === user?.id);
                 return (
                   <DiscussionCard
                     key={d.id}
@@ -169,6 +201,8 @@ export default function CommunityDiscussionFeedClient() {
                     likes={d.likes ?? 0}
                     replies={d.replies ?? 0}
                     isTrending={Boolean(d.isTrending ?? d.trending)}
+                    canEdit={canEdit}
+                    onSave={(update) => handleSave(d.id, update)}
                   />
                 );
               })}

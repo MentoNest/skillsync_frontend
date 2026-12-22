@@ -2,7 +2,10 @@ export type CommunityTab = "trending" | "latest" | "my-posts";
 
 export type CommunityDiscussion = {
   id: string;
-  author: string | { name: string; avatarSrc?: string | null };
+  author:
+    | string
+    | { id?: string; name: string; avatarSrc?: string | null };
+  authorId?: string;
   title: string;
   /** Display timestamp, e.g. "2h ago". */
   timestamp?: string;
@@ -41,6 +44,11 @@ export type PaginationMeta = {
 export type CommunityDiscussionListResponse = {
   data: CommunityDiscussion[];
   meta: PaginationMeta;
+};
+
+export type CommunityDiscussionUpdate = {
+  title: string;
+  excerpt: string;
 };
 
 export type CommunityCategory = {
