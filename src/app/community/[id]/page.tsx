@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import AuthorAvatar from "@/components/community/AuthorAvatar";
 import DiscussionCommentsSection from "@/components/community/DiscussionCommentsSection";
 import DiscussionEngagementBar from "@/components/community/DiscussionEngagementBar";
-import DiscussionReplyForm from "@/components/community/DiscussionReplyForm";
+import {
+  DiscussionModerationBadges,
+  DiscussionRepliesGate,
+} from "@/components/community/DiscussionModerationStatus";
 import DiscussionViewTracker from "@/components/community/DiscussionViewTracker";
 import {
   SAMPLE_COMMENTS_BY_DISCUSSION_ID,
@@ -61,6 +64,9 @@ export default async function DiscussionPage({ params }: DiscussionPageProps) {
             </span>
           </div>
 
+          <div className="mt-3">
+            <DiscussionModerationBadges discussionId={discussion.id} />
+          </div>
           <div className="mt-4 flex gap-4 text-sm text-zinc-700 dark:text-zinc-300">
             <span>{discussion.likes} likes</span>
             <span>{discussion.replies} replies</span>
@@ -69,7 +75,7 @@ export default async function DiscussionPage({ params }: DiscussionPageProps) {
         </article>
 
         <DiscussionCommentsSection comments={comments} />
-        <DiscussionReplyForm discussionId={discussion.id} />
+        <DiscussionRepliesGate discussionId={discussion.id} />
       </div>
     </main>
   );

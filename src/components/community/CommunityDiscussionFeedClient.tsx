@@ -6,6 +6,7 @@ import DiscussionCard from "@/components/community/DiscussionCard";
 import DiscussionFeed from "@/components/community/DiscussionFeed";
 import InfiniteFeedFooter from "@/components/community/InfiniteFeedFooter";
 import { mergeUniqueById, useInfiniteScroll } from "@/hooks/useInfiniteScroll";
+import { sortPinnedFirst, useModeration } from "@/lib/community/moderation";
 import { fetchCommunityDiscussions } from "@/lib/community/api";
 import type { CommunityDiscussion, CommunityDiscussionSort, PaginationMeta } from "@/types/community";
 
@@ -48,6 +49,8 @@ export default function CommunityDiscussionFeedClient() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const { state: moderation } = useModeration();
+  const orderedItems = useMemo(() => sortPinnedFirst(items, moderation.pinnedIds), [items, moderation.pinnedIds]);
 
   const query = useMemo(() => {
     const mapped = mapSort(tab, sort);
@@ -202,7 +205,7 @@ export default function CommunityDiscussionFeedClient() {
           ) : items.length > 0 ? (
             <>
             <DiscussionFeed busy={isLoading}>
-              {items.map((d, index) => {
+              {orderedItems.map((d, index) => {
                 const author = normalizeAuthor(d.author);
                 const authorId =
                   typeof d.author === "string" ? d.authorId : d.author.id ?? d.authorId;
@@ -222,6 +225,8 @@ export default function CommunityDiscussionFeedClient() {
                     likes={d.likes ?? 0}
                     replies={d.replies ?? 0}
                     isTrending={Boolean(d.isTrending ?? d.trending)}
+                    isPinned={moderation.pinnedIds.includes(d.id)}
+                    isLocked={moderation.lockedIds.includes(d.id)}
                     position={index + 1}
                     setSize={meta.total || -1}
                   />
