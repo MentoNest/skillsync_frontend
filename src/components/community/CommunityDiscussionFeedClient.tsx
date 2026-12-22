@@ -6,6 +6,7 @@ import DiscussionCard from "@/components/community/DiscussionCard";
 import DiscussionFeed from "@/components/community/DiscussionFeed";
 import InfiniteFeedFooter from "@/components/community/InfiniteFeedFooter";
 import { mergeUniqueById, useInfiniteScroll } from "@/hooks/useInfiniteScroll";
+import { useDebounce } from "@/hooks/useDebounce";
 import { sortPinnedFirst, useModeration } from "@/lib/community/moderation";
 import { fetchCommunityDiscussions } from "@/lib/community/api";
 import type { CommunityDiscussion, CommunityDiscussionSort, PaginationMeta } from "@/types/community";
@@ -44,6 +45,8 @@ export default function CommunityDiscussionFeedClient() {
   const [sort, setSort] = useState<CommunityDiscussionSort>("latest");
   const [page, setPage] = useState(1);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const [items, setItems] = useState<CommunityDiscussion[]>([]);
   const [meta, setMeta] = useState<PaginationMeta>({ page: 1, limit: PAGE_SIZE, total: 0, totalPages: 1 });
   const [isLoading, setIsLoading] = useState(true);
@@ -60,8 +63,9 @@ export default function CommunityDiscussionFeedClient() {
       tab: mapped.tab,
       sort: mapped.sort,
       categories: selectedCategories,
+      search: debouncedSearchQuery,
     };
-  }, [page, tab, sort, selectedCategories]);
+  }, [page, tab, sort, selectedCategories, debouncedSearchQuery]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -160,6 +164,27 @@ export default function CommunityDiscussionFeedClient() {
               <option value="trending">Trending</option>
             </select>
           </div>
+        </div>
+
+        <div className="relative">
+          <svg
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Search discussions by title, content, author, or category..."
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setPage(1);
+            }}
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-zinc-300 bg-white text-sm text-zinc-900 placeholder-zinc-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder-zinc-500"
+          />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
