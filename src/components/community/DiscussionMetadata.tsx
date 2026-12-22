@@ -14,7 +14,7 @@ export default function DiscussionMetadata({
   replies,
 }: DiscussionMetadataProps) {
   return (
-    <dl className="mt-4 flex flex-wrap items-center gap-3 text-sm text-zinc-600 dark:text-zinc-400">
+    <dl className="mt-4 flex flex-wrap items-center gap-3 text-sm text-zinc-700 dark:text-zinc-300">
       <div>
         <dt className="sr-only">Posted</dt>
         <dd>

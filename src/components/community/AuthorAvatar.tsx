@@ -7,6 +7,12 @@ type AuthorAvatarProps = {
   className?: string;
 };
 
+const sizePx: Record<NonNullable<AuthorAvatarProps["size"]>, number> = {
+  sm: 32,
+  md: 40,
+  lg: 56,
+};
+
 const sizeClasses: Record<NonNullable<AuthorAvatarProps["size"]>, string> = {
   sm: "h-8 w-8 text-xs",
   md: "h-10 w-10 text-sm",
@@ -26,8 +32,11 @@ export default function AuthorAvatar({ name, src, size = "md", className = "" }:
       <Image
         src={src}
         alt={`${name} avatar`}
-        width={56}
-        height={56}
+        width={sizePx[size]}
+        height={sizePx[size]}
+        sizes={`${sizePx[size]}px`}
+        loading="lazy"
+        decoding="async"
         className={`${sizeClass} shrink-0 rounded-full object-cover ring-1 ring-zinc-200 dark:ring-zinc-800 ${className}`}
       />
     );

@@ -47,7 +47,7 @@ export default function CommunityFeedTabs({ value, onChange }: Props) {
               onChange(tabs[nextIndex].id);
               tabRefs.current[nextIndex]?.focus();
             }}
-            className={`-mb-px rounded-t-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+            className={`-mb-px rounded-t-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-300 ${
               active
                 ? "border-b-2 border-teal-700 text-teal-700 dark:border-teal-400 dark:text-teal-300"
                 : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"

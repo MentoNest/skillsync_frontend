@@ -82,11 +82,37 @@ function normalizeResponse(
   };
 }
 
+const CACHE_TTL_MS = 30_000;
+const responseCache = new Map<string, { expires: number; value: CommunityDiscussionListResponse }>();
+
+/** Clears cached discussion list responses (e.g. after creating a discussion). */
+export function invalidateCommunityDiscussionsCache() {
+  responseCache.clear();
+}
+
+/**
+ * Cached wrapper: identical queries within CACHE_TTL_MS (e.g. paging back,
+ * toggling a tab back and forth) reuse the previous response instead of
+ * hitting the network again.
+ */
 export async function fetchCommunityDiscussions(
   params: CommunityDiscussionQueryParams = {},
   options?: { signal?: AbortSignal },
 ): Promise<CommunityDiscussionListResponse> {
   const query = buildQueryString(params);
+  const cached = responseCache.get(query);
+  if (cached && cached.expires > Date.now()) return cached.value;
+
+  const value = await requestCommunityDiscussions(query, params, options);
+  responseCache.set(query, { expires: Date.now() + CACHE_TTL_MS, value });
+  return value;
+}
+
+async function requestCommunityDiscussions(
+  query: string,
+  params: CommunityDiscussionQueryParams,
+  options?: { signal?: AbortSignal },
+): Promise<CommunityDiscussionListResponse> {
   let response: Response;
 
   try {
