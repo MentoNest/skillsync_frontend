@@ -38,6 +38,7 @@ function mapSort(tab: CommunityFeedTab, sort: CommunityDiscussionSort): { tab: C
 }
 
 export default function CommunityDiscussionFeedClient() {
+  const { user, accessToken } = useAuth();
   const [tab, setTab] = useState<CommunityFeedTab>("trending");
   const [sort, setSort] = useState<CommunityDiscussionSort>("latest");
   const [page, setPage] = useState(1);
@@ -105,6 +106,31 @@ export default function CommunityDiscussionFeedClient() {
     setSelectedCategories((prev) =>
       prev.includes(category) ? prev.filter((c) => c !== category) : [...prev, category],
     );
+  }
+
+  async function handleSave(
+    discussionId: string,
+    update: { title: string; excerpt: string },
+  ): Promise<void> {
+    const previous = items.find((item) => item.id === discussionId);
+    if (!previous) return;
+
+    setItems((current) =>
+      current.map((item) =>
+        item.id === discussionId ? { ...item, ...update } : item,
+      ),
+    );
+
+    try {
+      await updateCommunityDiscussion(discussionId, update, { accessToken });
+    } catch (error) {
+      setItems((current) =>
+        current.map((item) =>
+          item.id === discussionId ? previous : item,
+        ),
+      );
+      throw error;
+    }
   }
 
   return (
@@ -178,6 +204,11 @@ export default function CommunityDiscussionFeedClient() {
             <DiscussionFeed busy={isLoading}>
               {items.map((d, index) => {
                 const author = normalizeAuthor(d.author);
+                const authorId =
+                  typeof d.author === "string" ? d.authorId : d.author.id ?? d.authorId;
+                const canEdit =
+                  Boolean(d.mine) ||
+                  (Boolean(user?.id) && authorId === user?.id);
                 return (
                   <DiscussionCard
                     key={d.id}
@@ -226,8 +257,11 @@ export default function CommunityDiscussionFeedClient() {
 
       </section>
 
-      <aside className="space-y-6" aria-label="Community sidebar">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
+      <aside
+        className="min-w-0 space-y-6 md:grid md:grid-cols-2 md:gap-6 md:space-y-0 lg:block lg:space-y-6"
+        aria-label="Community sidebar"
+      >
+        <div className="min-w-0 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">Categories</h2>
             {selectedCategories.length > 0 && (
@@ -266,11 +300,11 @@ export default function CommunityDiscussionFeedClient() {
             })}
           </ul>
         </div>
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="min-w-0 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
           <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">Upcoming Events</h2>
           <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">No upcoming events. Check back soon.</p>
         </div>
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="min-w-0 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
           <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">Community Statistics</h2>
           <dl className="mt-3 space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-zinc-600 dark:text-zinc-400">Members</dt><dd className="font-medium text-zinc-900 dark:text-zinc-100">1,248</dd></div>
