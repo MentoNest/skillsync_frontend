@@ -1,3 +1,10 @@
+import CommunityDiscussionFeedClient from "@/components/community/CommunityDiscussionFeedClient";
+
+export default function CommunityPage() {
+  return (
+    <main className="min-h-screen bg-zinc-50 px-4 py-10 dark:bg-black sm:px-6 sm:py-16">
+      <div className="mx-auto w-full max-w-6xl">
+        <CommunityDiscussionFeedClient />
 import CommunityDiscussions from "@/components/community/CommunityDiscussions";
 import CommunityHeroBanner from "@/components/community/CommunityHeroBanner";
 import CommunitySidebar from "@/components/community/CommunitySidebar";
@@ -19,23 +26,6 @@ export default function CommunityPage() {
           <CommunitySidebar />
         </div>
       </div>
-
-      <StartDiscussionModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onPublish={handlePublish}
-        categories={CATEGORIES}
-      />
     </main>
-  );
-}
-
-export default function CommunityPage() {
-  return (
-    <CommunityProvider
-      initialState={{ discussions: DISCUSSIONS, categories: CATEGORIES, events: EVENTS }}
-    >
-      <CommunityPageContent />
-    </CommunityProvider>
   );
 }

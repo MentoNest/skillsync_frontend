@@ -2,18 +2,45 @@ export type CommunityTab = "trending" | "latest" | "my-posts";
 
 export type CommunityDiscussion = {
   id: string;
-  author: string;
+  author: string | { name: string; avatarSrc?: string | null };
   title: string;
   /** Display timestamp, e.g. "2h ago". */
-  timestamp: string;
+  timestamp?: string;
+  createdAt?: string;
   /** Category name, matching a CommunityCategory name. */
   category: string;
   likes: number;
   replies: number;
   trending?: boolean;
+  isTrending?: boolean;
   mine?: boolean;
   excerpt?: string;
   tags?: string[];
+  href?: string;
+};
+
+export type CommunityDiscussionSort = "latest" | "top" | "trending";
+
+export type CommunityDiscussionQueryParams = {
+  page?: number;
+  limit?: number;
+  search?: string;
+  tab?: CommunityTab;
+  sort?: CommunityDiscussionSort;
+  order?: "asc" | "desc";
+  categories?: string[];
+};
+
+export type PaginationMeta = {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+};
+
+export type CommunityDiscussionListResponse = {
+  data: CommunityDiscussion[];
+  meta: PaginationMeta;
 };
 
 export type CommunityCategory = {
