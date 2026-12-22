@@ -1,5 +1,7 @@
 import CommunityDiscussionFeedClient from "@/components/community/CommunityDiscussionFeedClient";
 
+const CATEGORIES = ["Mentorship", "Engineering", "Design", "Career"] as const;
+
 export default function CommunityPage() {
   return (
     <main className="min-h-screen bg-zinc-50 px-6 py-16 dark:bg-black sm:py-20">
