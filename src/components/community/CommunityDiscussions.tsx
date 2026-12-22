@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { mergeUniqueById, useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { sortPinnedFirst, useModeration } from "@/lib/community/moderation";
 import CommunityFeedTabs, { type CommunityFeedTab } from "./CommunityFeedTabs";
+import CommunityEmptyState from "./CommunityEmptyState";
 import DiscussionCard from "./DiscussionCard";
 import DiscussionFeed from "./DiscussionFeed";
 import InfiniteFeedFooter from "./InfiniteFeedFooter";
@@ -13,9 +14,13 @@ const PAGE_SIZE = 5;
 
 type Props = {
   discussions: CommunityDiscussion[];
+  onStartDiscussion: () => void;
 };
 
-export default function CommunityDiscussions({ discussions }: Props) {
+export default function CommunityDiscussions({
+  discussions,
+  onStartDiscussion,
+}: Props) {
   const [tab, setTab] = useState<CommunityFeedTab>("trending");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const { state: moderation } = useModeration();
@@ -92,9 +97,15 @@ export default function CommunityDiscussions({ discussions }: Props) {
             />
           </>
         ) : (
-          <p className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
-            No discussions yet.
-          </p>
+          <CommunityEmptyState
+            title={tab === "my-posts" ? "No discussions from you yet" : "No discussions yet"}
+            message={
+              tab === "my-posts"
+                ? "Start a discussion to share your questions and ideas with the community."
+                : "Be the first to start a conversation and connect with the community."
+            }
+            onStartDiscussion={onStartDiscussion}
+          />
         )}
       </div>
     </section>
