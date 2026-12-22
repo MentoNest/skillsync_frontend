@@ -1,36 +1,10 @@
 import CommunityDiscussionFeedClient from "@/components/community/CommunityDiscussionFeedClient";
 
-import { useMemo } from "react";
-import CommunityFeedTabs from "@/components/community/CommunityFeedTabs";
-import CommunityProvider, {
-  useCommunity,
-} from "@/components/community/CommunityProvider";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import CommunityFeedTabs, { type CommunityFeedTab } from "@/components/community/CommunityFeedTabs";
 import DiscussionFeed from "@/components/community/DiscussionFeed";
-import UpcomingEventsWidget, {
-  type UpcomingEvent,
-} from "@/components/community/UpcomingEventsWidget";
-
-type Discussion = {
-  id: string;
-  author: string;
-  title: string;
-  timestamp: string;
-  category: string;
-  likes: number;
-  replies: number;
-  trending?: boolean;
-  mine?: boolean;
-  content?: string;
-  tags?: string[];
-};
-
-const CATEGORIES = ["Mentorship", "Engineering", "Design", "Career"];
-
-const DISCUSSIONS: Discussion[] = [
-  { id: "1", author: "Maya Chen", title: "How do you structure your first mentorship session?", timestamp: "2h ago", category: "Mentorship", likes: 24, replies: 8, trending: true },
-  { id: "2", author: "Jordan Rivera", title: "Best resources for system design practice", timestamp: "5h ago", category: "Engineering", likes: 18, replies: 12, trending: true },
-  { id: "3", author: "Aisha Patel", title: "Sharing my career transition roadmap", timestamp: "1d ago", category: "Career", likes: 9, replies: 3, mine: true },
-];
+import { SAMPLE_DISCUSSIONS as DISCUSSIONS } from "@/lib/community/sampleData";
 
 // Sample data until an events API exists; replace with fetched events.
 const SAMPLE_EVENTS: UpcomingEvent[] = [
@@ -100,15 +74,9 @@ export default function CommunityPage() {
                       <p className="text-sm text-zinc-500 dark:text-zinc-400"><span className="font-medium text-zinc-800 dark:text-zinc-200">{d.author}</span> ? {d.timestamp}</p>
                       <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">{d.category}</span>
                     </div>
-                    <h2 className="mt-2 text-base font-semibold text-zinc-950 dark:text-zinc-50">{d.title}</h2>
-                    {d.content ? <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{d.content}</p> : null}
-                    {d.tags && d.tags.length > 0 ? (
-                      <ul className="mt-3 flex flex-wrap gap-2" aria-label="Tags">
-                        {d.tags.map((tag) => (
-                          <li key={tag} className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-800 dark:bg-teal-950 dark:text-teal-200">{tag}</li>
-                        ))}
-                      </ul>
-                    ) : null}
+                    <h2 className="mt-2 text-base font-semibold text-zinc-950 dark:text-zinc-50">
+                      <Link href={`/community/${d.id}`} className="hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:hover:text-teal-300">{d.title}</Link>
+                    </h2>
                     <div className="mt-4 flex gap-4 text-sm text-zinc-600 dark:text-zinc-400">
                       <span>{d.likes} likes</span>
                       <span>{d.replies} replies</span>
