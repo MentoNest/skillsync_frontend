@@ -1,6 +1,8 @@
 "use client";
 
-export type CommunityFeedTab = "trending" | "latest" | "my-posts";
+import type { CommunityTab } from "@/types/community";
+
+export type CommunityFeedTab = CommunityTab;
 
 type Props = {
   value: CommunityFeedTab;

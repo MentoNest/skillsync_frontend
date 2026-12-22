@@ -1,7 +1,10 @@
-"use client";
+import CommunityDiscussionFeedClient from "@/components/community/CommunityDiscussionFeedClient";
 
-import { useMemo, useState } from "react";
-import CommunityFeedTabs, { type CommunityFeedTab } from "@/components/community/CommunityFeedTabs";
+import { useMemo } from "react";
+import CommunityFeedTabs from "@/components/community/CommunityFeedTabs";
+import CommunityProvider, {
+  useCommunity,
+} from "@/components/community/CommunityProvider";
 import DiscussionFeed from "@/components/community/DiscussionFeed";
 import StartDiscussionButton from "@/components/community/StartDiscussionButton";
 import StartDiscussionModal, { type NewDiscussion } from "@/components/community/StartDiscussionModal";
@@ -93,11 +96,9 @@ export default function CommunityPage() {
                       <span>{d.likes} likes</span>
                       <span>{d.replies} replies</span>
                     </div>
-                  </article>
-                )) : (
-                  <p className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400">No discussions yet.</p>
-                )}
-              </DiscussionFeed>
+                  )}
+                </DiscussionFeed>
+              )}
             </div>
           </section>
 
@@ -110,7 +111,24 @@ export default function CommunityPage() {
             </div>
             <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
               <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">Upcoming Events</h2>
-              <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">No upcoming events. Check back soon.</p>
+              {state.events.length > 0 ? (
+                <ul className="mt-3 space-y-4">
+                  {state.events.map((event) => (
+                    <li key={event.id}>
+                      <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{event.title}</p>
+                      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                        <time dateTime={event.startsAt}>{formatEventDate(event.startsAt)}</time>
+                        {" · Hosted by "}{event.host}
+                      </p>
+                      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                        {event.registrationCount} registered
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">No upcoming events. Check back soon.</p>
+              )}
             </div>
             <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
               <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">Community Statistics</h2>
@@ -131,5 +149,15 @@ export default function CommunityPage() {
         categories={CATEGORIES}
       />
     </main>
+  );
+}
+
+export default function CommunityPage() {
+  return (
+    <CommunityProvider
+      initialState={{ discussions: DISCUSSIONS, categories: CATEGORIES, events: EVENTS }}
+    >
+      <CommunityPageContent />
+    </CommunityProvider>
   );
 }
