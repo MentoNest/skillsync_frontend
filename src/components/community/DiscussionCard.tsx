@@ -17,6 +17,10 @@ export type DiscussionCardProps = {
   replies: number;
   isTrending?: boolean;
   excerpt?: string;
+  /** 1-based position within the feed (ARIA feed pattern). */
+  position?: number;
+  /** Total items in the feed, or -1 if unknown. */
+  setSize?: number;
 };
 
 function DiscussionCard({
@@ -31,21 +35,35 @@ function DiscussionCard({
   replies,
   isTrending = false,
   excerpt,
+  position,
+  setSize,
 }: DiscussionCardProps) {
+  const titleId = `discussion-${id}-title`;
   return (
-    <article id={`discussion-${id}`} className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-950">
+    <article
+      id={`discussion-${id}`}
+      aria-labelledby={titleId}
+      aria-posinset={position}
+      aria-setsize={position !== undefined ? (setSize ?? -1) : undefined}
+      tabIndex={position !== undefined ? -1 : undefined}
+      className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-300 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-950">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
           <AuthorAvatar name={author.name} src={author.avatarSrc} size="md" />
           <div className="min-w-0">
-            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{author.name}</p>
-            {href ? (
-              <Link href={href} className="mt-1 block text-base font-semibold text-zinc-950 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:text-zinc-50 dark:hover:text-teal-300">
-                {title}
-              </Link>
-            ) : (
-              <h2 className="mt-1 text-base font-semibold text-zinc-950 dark:text-zinc-50">{title}</h2>
-            )}
+            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              <span className="sr-only">Posted by </span>
+              {author.name}
+            </p>
+            <h3 id={titleId} className="mt-1 text-base font-semibold text-zinc-950 dark:text-zinc-50">
+              {href ? (
+                <Link href={href} className="rounded hover:text-teal-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:hover:text-teal-300 dark:focus-visible:outline-teal-300">
+                  {title}
+                </Link>
+              ) : (
+                title
+              )}
+            </h3>
           </div>
         </div>
         {isTrending && (
@@ -53,7 +71,7 @@ function DiscussionCard({
         )}
       </div>
 
-      {excerpt && <p className="mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{excerpt}</p>}
+      {excerpt && <p className="mt-3 text-sm leading-6 text-zinc-700 dark:text-zinc-300">{excerpt}</p>}
 
       <DiscussionMetadata timestamp={timestamp} dateTime={dateTime} category={category} likes={likes} replies={replies} />
       <DiscussionEngagementBar discussionId={id} title={title} likes={likes} href={href} />

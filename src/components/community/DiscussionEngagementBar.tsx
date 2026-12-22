@@ -11,7 +11,7 @@ type Props = {
 };
 
 const buttonClassName =
-  "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700";
+  "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-300";
 const idleClassName =
   "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800";
 const activeClassName = "bg-teal-700 text-white dark:bg-teal-500 dark:text-zinc-950";
@@ -51,14 +51,15 @@ function DiscussionEngagementBar({ discussionId, title, likes, href }: Props) {
   }, [discussionId, href, title]);
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-2">
+    <div role="group" aria-label={`Actions for ${title}`} className="mt-4 flex flex-wrap items-center gap-2">
       <button
         type="button"
         aria-pressed={liked}
+        aria-label={`Like (${likes + (liked ? 1 : 0)} likes)`}
         onClick={toggleLike}
         className={`${buttonClassName} ${liked ? activeClassName : idleClassName}`}
       >
-        {liked ? "Liked" : "Like"} · {likes + (liked ? 1 : 0)}
+        <span aria-hidden="true">{liked ? "Liked" : "Like"} · {likes + (liked ? 1 : 0)}</span>
       </button>
       <button
         type="button"
@@ -71,7 +72,7 @@ function DiscussionEngagementBar({ discussionId, title, likes, href }: Props) {
       <button type="button" onClick={share} className={`${buttonClassName} ${idleClassName}`}>
         Share
       </button>
-      <span aria-live="polite" className="text-xs text-zinc-500 dark:text-zinc-400">
+      <span role="status" className="text-xs text-zinc-700 dark:text-zinc-300">
         {shareStatus}
       </span>
     </div>

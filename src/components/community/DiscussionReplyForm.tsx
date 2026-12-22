@@ -14,6 +14,7 @@ export default function DiscussionReplyForm({ discussionId }: Props) {
   const fieldId = useId();
   const [body, setBody] = useState("");
   const [replies, setReplies] = useState<Reply[]>([]);
+  const [status, setStatus] = useState("");
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -22,10 +23,14 @@ export default function DiscussionReplyForm({ discussionId }: Props) {
     trackCommunityEvent({ name: "community_discussion_reply", discussionId, length: trimmed.length });
     setReplies((prev) => [...prev, { id: `local-${Date.now()}`, body: trimmed }]);
     setBody("");
+    setStatus("Reply posted.");
   }
 
   return (
-    <section aria-label="Reply" className="space-y-4">
+    <section aria-labelledby={`${fieldId}-heading`} className="space-y-4">
+      <h2 id={`${fieldId}-heading`} className="sr-only">
+        Your replies
+      </h2>
       {replies.length > 0 && (
         <ul className="space-y-4">
           {replies.map((reply) => (
@@ -41,7 +46,7 @@ export default function DiscussionReplyForm({ discussionId }: Props) {
           ))}
         </ul>
       )}
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} aria-label="Add a reply" className="flex flex-col items-start gap-3">
         <label htmlFor={fieldId} className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
           Add a reply
         </label>
@@ -55,10 +60,13 @@ export default function DiscussionReplyForm({ discussionId }: Props) {
         <button
           type="submit"
           disabled={!body.trim()}
-          className="inline-flex items-center rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-600 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+          className="inline-flex items-center rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-600 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-300"
         >
           Post reply
         </button>
+        <p role="status" className="sr-only">
+          {status}
+        </p>
       </form>
     </section>
   );

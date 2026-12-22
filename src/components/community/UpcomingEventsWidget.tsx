@@ -118,7 +118,7 @@ export default function UpcomingEventsWidget({
                   </time>
                 </p>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                     {event.registrationCount.toLocaleString("en-US")} registered
                   </span>
                   {isRegistered ? (

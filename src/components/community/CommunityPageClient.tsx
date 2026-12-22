@@ -98,8 +98,8 @@ export default function CommunityPageClient() {
           <CommunityDiscussions discussions={discussions} />
         </div>
         <aside className="space-y-6" aria-label="Community sidebar">
-          <section className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
-            <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">Categories</h2>
+          <section aria-labelledby="community-categories-heading" className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
+            <h2 id="community-categories-heading" className="text-base font-semibold text-zinc-950 dark:text-zinc-50">Categories</h2>
             <ul className="mt-3 space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
               {CATEGORIES.map((category) => (
                 <li key={category}>
@@ -109,15 +109,15 @@ export default function CommunityPageClient() {
             </ul>
           </section>
           <UpcomingEventsWidget events={EVENTS} onRegister={handleRegister} registeredIds={registeredIds} />
-          <section className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
-            <h2 className="text-base font-semibold text-zinc-950 dark:text-zinc-50">Community Statistics</h2>
+          <section aria-labelledby="community-stats-heading" className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
+            <h2 id="community-stats-heading" className="text-base font-semibold text-zinc-950 dark:text-zinc-50">Community Statistics</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className={statClassName}>
-                <dt className="text-zinc-600 dark:text-zinc-400">Discussions</dt>
+                <dt className="text-zinc-700 dark:text-zinc-300">Discussions</dt>
                 <dd className="font-medium text-zinc-900 dark:text-zinc-100">{stats.discussions}</dd>
               </div>
               <div className={statClassName}>
-                <dt className="text-zinc-600 dark:text-zinc-400">Replies</dt>
+                <dt className="text-zinc-700 dark:text-zinc-300">Replies</dt>
                 <dd className="font-medium text-zinc-900 dark:text-zinc-100">{stats.replies}</dd>
               </div>
             </dl>

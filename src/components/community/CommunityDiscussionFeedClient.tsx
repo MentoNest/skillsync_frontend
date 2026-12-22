@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import CommunityFeedTabs, { type CommunityFeedTab } from "@/components/community/CommunityFeedTabs";
 import DiscussionCard from "@/components/community/DiscussionCard";
 import DiscussionFeed from "@/components/community/DiscussionFeed";
+import InfiniteFeedFooter from "@/components/community/InfiniteFeedFooter";
+import { mergeUniqueById, useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { fetchCommunityDiscussions } from "@/lib/community/api";
 import type { CommunityDiscussion, CommunityDiscussionSort, PaginationMeta } from "@/types/community";
 
@@ -64,13 +66,17 @@ export default function CommunityDiscussionFeedClient() {
 
     fetchCommunityDiscussions(query, { signal: controller.signal })
       .then((response) => {
-        setItems(response.data);
+        // Page 1 replaces the list; later pages append, skipping duplicates
+        // (items can shift between pages when new posts arrive).
+        setItems((prev) => (query.page === 1 ? response.data : mergeUniqueById(prev, response.data)));
         setMeta(response.meta);
       })
       .catch((err: unknown) => {
         if (err instanceof Error && err.name === "AbortError") return;
-        setItems([]);
-        setMeta((prev) => ({ ...prev, page: query.page ?? 1, total: 0, totalPages: 1 }));
+        if (query.page === 1) {
+          setItems([]);
+          setMeta((prev) => ({ ...prev, page: 1, total: 0, totalPages: 1 }));
+        }
         setError(err instanceof Error ? err.message : "Unable to load discussions right now. Please try again.");
       })
       .finally(() => {
@@ -87,6 +93,13 @@ export default function CommunityDiscussionFeedClient() {
     setPage(1);
   }, []);
 
+  const hasMore = !error && meta.page < meta.totalPages;
+  const loadMore = useCallback(() => {
+    setPage((p) => (p < meta.totalPages ? p + 1 : p));
+  }, [meta.totalPages]);
+  const sentinelRef = useInfiniteScroll<HTMLDivElement>({ hasMore, isLoading, onLoadMore: loadMore });
+  const isInitialLoad = isLoading && page === 1;
+
   function toggleCategory(category: string) {
     setPage(1);
     setSelectedCategories((prev) =>
@@ -96,7 +109,8 @@ export default function CommunityDiscussionFeedClient() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <section aria-label="Community feed" className="space-y-6">
+      <section aria-labelledby="community-feed-heading" className="space-y-6">
+        <h2 id="community-feed-heading" className="sr-only">Community discussions</h2>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <CommunityFeedTabs value={tab} onChange={changeTab} />
           <div className="flex items-center gap-3">
@@ -121,7 +135,7 @@ export default function CommunityDiscussionFeedClient() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-zinc-600 dark:text-zinc-400" aria-live="polite">
-            {isLoading ? "Loading discussions..." : `${meta.total} ${meta.total === 1 ? "discussion" : "discussions"}`}
+            {isInitialLoad ? "Loading discussions..." : `${meta.total} ${meta.total === 1 ? "discussion" : "discussions"}`}
           </p>
           {selectedCategories.length > 0 && (
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -130,8 +144,8 @@ export default function CommunityDiscussionFeedClient() {
           )}
         </div>
 
-        <div id={`community-panel-${tab}`} role="tabpanel" aria-labelledby={`community-tab-${tab}`}>
-          {error ? (
+        <div id="community-panel" role="tabpanel" aria-labelledby={`community-tab-${tab}`}>
+          {error && items.length === 0 ? (
             <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200" role="alert">
               <p className="font-medium">Could not load discussions.</p>
               <p className="mt-1">{error}</p>
@@ -143,8 +157,8 @@ export default function CommunityDiscussionFeedClient() {
                 Try again
               </button>
             </div>
-          ) : isLoading ? (
-            <div className="space-y-4" aria-label="Loading discussions" aria-busy="true">
+          ) : isInitialLoad ? (
+            <div className="space-y-4" role="status" aria-label="Loading discussions" aria-busy="true">
               {Array.from({ length: PAGE_SIZE }).map((_, i) => (
                 <div key={i} className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
                   <div className="flex items-center gap-3">
@@ -160,8 +174,9 @@ export default function CommunityDiscussionFeedClient() {
               ))}
             </div>
           ) : items.length > 0 ? (
-            <DiscussionFeed>
-              {items.map((d) => {
+            <>
+            <DiscussionFeed busy={isLoading}>
+              {items.map((d, index) => {
                 const author = normalizeAuthor(d.author);
                 return (
                   <DiscussionCard
@@ -176,10 +191,32 @@ export default function CommunityDiscussionFeedClient() {
                     likes={d.likes ?? 0}
                     replies={d.replies ?? 0}
                     isTrending={Boolean(d.isTrending ?? d.trending)}
+                    position={index + 1}
+                    setSize={meta.total || -1}
                   />
                 );
               })}
             </DiscussionFeed>
+            {error && (
+              <p role="alert" className="mt-4 text-sm text-red-800 dark:text-red-200">
+                {error}{" "}
+                <button
+                  type="button"
+                  onClick={() => setReloadKey((k) => k + 1)}
+                  className="font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                >
+                  Retry
+                </button>
+              </p>
+            )}
+            <InfiniteFeedFooter
+              sentinelRef={sentinelRef}
+              hasMore={hasMore}
+              isLoading={isLoading}
+              itemCount={items.length}
+              onLoadMore={loadMore}
+            />
+            </>
           ) : (
             <p className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400">
               No discussions match the selected filters.
@@ -187,29 +224,6 @@ export default function CommunityDiscussionFeedClient() {
           )}
         </div>
 
-        {!error && meta.totalPages > 1 && (
-          <nav className="flex items-center justify-between gap-4 border-t border-zinc-200 pt-4 dark:border-zinc-800" aria-label="Pagination">
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page <= 1 || isLoading}
-              className="inline-flex items-center rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900"
-            >
-              Previous
-            </button>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              Page {meta.page} of {meta.totalPages}
-            </p>
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.min(meta.totalPages, p + 1))}
-              disabled={page >= meta.totalPages || isLoading}
-              className="inline-flex items-center rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900"
-            >
-              Next
-            </button>
-          </nav>
-        )}
       </section>
 
       <aside className="space-y-6" aria-label="Community sidebar">
@@ -223,7 +237,7 @@ export default function CommunityDiscussionFeedClient() {
                   setPage(1);
                   setSelectedCategories([]);
                 }}
-                className="text-sm font-medium text-teal-700 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:text-teal-300 dark:hover:text-teal-200"
+                className="text-sm font-medium text-teal-700 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-300 dark:text-teal-300 dark:hover:text-teal-200"
               >
                 Clear
               </button>
@@ -239,7 +253,7 @@ export default function CommunityDiscussionFeedClient() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => toggleCategory(category)}
-                    className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${
+                    className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-300 ${
                       active
                         ? "bg-teal-700 text-white dark:bg-teal-500 dark:text-zinc-950"
                         : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"

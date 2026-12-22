@@ -19,8 +19,8 @@ export default function DiscussionCommentsSection({
   const count = comments.length;
 
   return (
-    <section aria-label="Comments" className={className}>
-      <h2 className="text-lg font-semibold text-zinc-950 dark:text-zinc-50">
+    <section aria-labelledby="discussion-comments-heading" className={className}>
+      <h2 id="discussion-comments-heading" className="text-lg font-semibold text-zinc-950 dark:text-zinc-50">
         Comments{" "}
         <span className="font-normal text-zinc-500 dark:text-zinc-400">
           ({count} {count === 1 ? "comment" : "comments"})
