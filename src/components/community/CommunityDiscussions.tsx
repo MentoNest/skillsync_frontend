@@ -149,7 +149,9 @@ export default function CommunityDiscussions({
                   key={discussion.id}
                   id={discussion.id}
                   title={discussion.title}
-                  href={discussion.id.startsWith("local-") ? undefined : `/community/${discussion.id}`}
+                  href={discussion.id.startsWith("local-")
+                    ? undefined
+                    : `/community/discussions/${encodeURIComponent(discussion.id)}`}
                   author={{ name: discussion.author }}
                   timestamp={discussion.timestamp}
                   dateTime={discussion.dateTime}
