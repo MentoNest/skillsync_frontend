@@ -208,6 +208,8 @@ export default function CommunityPageClient() {
           onClose={closeModal}
           onPublish={handlePublish}
           categories={CATEGORIES}
+          isSubmitting={isSubmitting}
+          submitError={submitError}
         />
       )}
     </div>

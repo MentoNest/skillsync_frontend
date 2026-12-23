@@ -24,7 +24,7 @@ export type NewDiscussion = {
 };
 
 export type DiscussionCreationFormProps = {
-  onSubmit: (discussion: NewDiscussion) => void;
+  onSubmit: (discussion: NewDiscussion) => void | Promise<void>;
   onCancel?: () => void;
   categories?: string[];
   initialValues?: {
@@ -100,7 +100,7 @@ export default function DiscussionCreationForm({
     }
   }, [autoFocusTitle]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const nextErrors = validateDiscussionDraft({ title, category, content });
@@ -119,7 +119,7 @@ export default function DiscussionCreationForm({
       return;
     }
 
-    onSubmit({
+    await onSubmit({
       title: title.trim(),
       category,
       content: serializeRichText(content),
