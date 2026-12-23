@@ -327,6 +327,44 @@ export function createDiscussion(
   return discussion;
 }
 
+/**
+ * Delete a discussion owned by the current viewer.
+ *
+ * Returns false when the discussion does not exist and throws FORBIDDEN when
+ * another viewer attempts deletion.
+ */
+export function deleteDiscussion(
+  discussionId: string,
+  viewerId: string
+): boolean {
+  const index = store.discussions.findIndex(
+    (discussion) => discussion.id === discussionId
+  );
+  if (index === -1) return false;
+
+  const discussion = store.discussions[index];
+  if (discussion.authorId !== viewerId) {
+    throw new Error("FORBIDDEN");
+  }
+
+  store.discussions.splice(index, 1);
+  store.comments.delete(discussionId);
+
+  for (const bookmarks of store.bookmarks.values()) {
+    bookmarks.delete(discussionId);
+  }
+  for (const likes of store.likes.values()) {
+    likes.delete(discussionId);
+  }
+
+  const author = store.members.get(discussion.authorId);
+  if (author) {
+    author.discussionCount = Math.max(0, author.discussionCount - 1);
+  }
+
+  return true;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Bookmarks (#1013)                                                          */
 /* -------------------------------------------------------------------------- */
