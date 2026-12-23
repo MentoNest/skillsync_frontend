@@ -233,7 +233,7 @@ export default function CommunityModerationPanel() {
                 return (
                   <tr key={d.id}>
                     <th scope="row" className="px-4 py-3 font-medium text-zinc-950 dark:text-zinc-50">
-                      <Link href={`/community/${d.id}`} className={`rounded hover:underline ${focusRing}`}>
+                      <Link href={`/community/discussions/${encodeURIComponent(d.id)}`} className={`rounded hover:underline ${focusRing}`}>
                         {d.title}
                       </Link>
                     </th>
@@ -351,7 +351,7 @@ function ReportDetails({ report, locked, onStartReview, onResolve, onDismiss, on
         <div className="sm:col-span-2">
           <dt className="font-medium text-zinc-700 dark:text-zinc-300">Discussion</dt>
           <dd className="mt-1 flex flex-wrap items-center gap-2 text-zinc-950 dark:text-zinc-50">
-            <Link href={`/community/${report.discussionId}`} className={`rounded text-teal-700 underline dark:text-teal-300 ${focusRing}`}>
+            <Link href={`/community/discussions/${encodeURIComponent(report.discussionId)}`} className={`rounded text-teal-700 underline dark:text-teal-300 ${focusRing}`}>
               {report.discussionTitle}
             </Link>
             {locked && <LockedBadge />}

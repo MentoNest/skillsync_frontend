@@ -6,6 +6,7 @@ export type SampleDiscussion = {
   id: string;
   author: string;
   title: string;
+  body: string;
   timestamp: string;
   category: string;
   likes: number;
@@ -15,9 +16,39 @@ export type SampleDiscussion = {
 };
 
 export const SAMPLE_DISCUSSIONS: SampleDiscussion[] = [
-  { id: "1", author: "Maya Chen", title: "How do you structure your first mentorship session?", timestamp: "2h ago", category: "Mentorship", likes: 24, replies: 8, trending: true },
-  { id: "2", author: "Jordan Rivera", title: "Best resources for system design practice", timestamp: "5h ago", category: "Engineering", likes: 18, replies: 12, trending: true },
-  { id: "3", author: "Aisha Patel", title: "Sharing my career transition roadmap", timestamp: "1d ago", category: "Career", likes: 9, replies: 3, mine: true },
+  {
+    id: "1",
+    author: "Maya Chen",
+    title: "How do you structure your first mentorship session?",
+    body: "I like to treat the first meeting as a chance to build trust and set expectations. We share a little about our backgrounds, agree on what success looks like, and choose one small goal to work on before the next session. What has worked well for you?",
+    timestamp: "2h ago",
+    category: "Mentorship",
+    likes: 24,
+    replies: 8,
+    trending: true,
+  },
+  {
+    id: "2",
+    author: "Jordan Rivera",
+    title: "Best resources for system design practice",
+    body: "I'm preparing for mid-level software interviews and want to get more consistent with system design. Which resources or practice routines helped you most? I'd especially appreciate advice on explaining trade-offs and getting feedback.",
+    timestamp: "5h ago",
+    category: "Engineering",
+    likes: 18,
+    replies: 12,
+    trending: true,
+  },
+  {
+    id: "3",
+    author: "Aisha Patel",
+    title: "Sharing my career transition roadmap",
+    body: "After several years in customer support, I'm working toward a frontend engineering role. I'm focusing on JavaScript fundamentals, building projects that solve real problems, and asking for regular code reviews. I'd love to hear what helped others make a similar transition.",
+    timestamp: "1d ago",
+    category: "Career",
+    likes: 9,
+    replies: 3,
+    mine: true,
+  },
 ];
 
 export const SAMPLE_COMMENTS_BY_DISCUSSION_ID: Record<string, DiscussionComment[]> = {

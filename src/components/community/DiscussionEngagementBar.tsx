@@ -34,7 +34,10 @@ function DiscussionEngagementBar({ discussionId, title, likes, href }: Props) {
   }, [discussionId, bookmarked]);
 
   const share = useCallback(async () => {
-    const url = new URL(href ?? `/community/${discussionId}`, window.location.origin).toString();
+    const url = new URL(
+      href ?? `/community/discussions/${encodeURIComponent(discussionId)}`,
+      window.location.origin,
+    ).toString();
     try {
       if (typeof navigator.share === "function") {
         await navigator.share({ title, url });
