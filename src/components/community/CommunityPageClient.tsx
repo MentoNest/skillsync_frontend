@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import { trackCommunityEvent } from "@/lib/analytics/community";
+import { richTextToPlainText } from "@/lib/community/richText";
 import CommunityDiscussions from "./CommunityDiscussions";
 import CommunityHeroBanner from "./CommunityHeroBanner";
 import { communityDiscussions, type CommunityDiscussion } from "./communityDiscussions";
@@ -61,7 +62,7 @@ export default function CommunityPageClient() {
       likes: 0,
       replies: 0,
       mine: true,
-      excerpt: draft.content,
+      excerpt: richTextToPlainText(draft.content),
     };
     setDiscussions((prev) => [discussion, ...prev]);
     trackCommunityEvent({
@@ -95,7 +96,10 @@ export default function CommunityPageClient() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div id="community-feed">
-          <CommunityDiscussions discussions={discussions} />
+          <CommunityDiscussions
+            discussions={discussions}
+            onStartDiscussion={openModal}
+          />
         </div>
         <aside className="space-y-6" aria-label="Community sidebar">
           <section aria-labelledby="community-categories-heading" className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">

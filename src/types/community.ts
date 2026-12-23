@@ -22,7 +22,12 @@ export type CommunityDiscussion = {
   href?: string;
 };
 
-export type CommunityDiscussionSort = "latest" | "top" | "trending";
+export type CommunityDiscussionSort =
+  | "latest"
+  | "top"
+  | "trending"
+  | "most-replies"
+  | "most-liked";
 
 export type CommunityDiscussionQueryParams = {
   page?: number;
@@ -72,7 +77,14 @@ export type CommunityFilters = {
   search: string;
 };
 
-export type CommunitySort = "recent" | "likes" | "replies";
+export type CommunitySort =
+  | "trending"
+  | "latest"
+  | "most-replies"
+  | "most-liked"
+  | "recent"
+  | "likes"
+  | "replies";
 
 export type CommunityState = {
   discussions: CommunityDiscussion[];

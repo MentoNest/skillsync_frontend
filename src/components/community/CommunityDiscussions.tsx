@@ -1,11 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { mergeUniqueById, useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { sortPinnedFirst, useModeration } from "@/lib/community/moderation";
+import { sortDiscussions, type DiscussionSortOption } from "@/lib/community/sortDiscussions";
 import CommunityFeedTabs, { type CommunityFeedTab } from "./CommunityFeedTabs";
+import CommunityEmptyState from "./CommunityEmptyState";
 import DiscussionCard from "./DiscussionCard";
 import DiscussionFeed from "./DiscussionFeed";
+import DiscussionSortControl from "./DiscussionSortControl";
 import InfiniteFeedFooter from "./InfiniteFeedFooter";
 import type { CommunityDiscussion } from "./communityDiscussions";
 
@@ -13,10 +16,15 @@ const PAGE_SIZE = 5;
 
 type Props = {
   discussions: CommunityDiscussion[];
+  onStartDiscussion: () => void;
 };
 
-export default function CommunityDiscussions({ discussions }: Props) {
+export default function CommunityDiscussions({
+  discussions,
+  onStartDiscussion,
+}: Props) {
   const [tab, setTab] = useState<CommunityFeedTab>("trending");
+  const [sort, setSort] = useState<DiscussionSortOption>("trending");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const { state: moderation } = useModeration();
 
@@ -29,13 +37,20 @@ export default function CommunityDiscussions({ discussions }: Props) {
         : tab === "my-posts"
           ? source.filter((discussion) => discussion.mine)
           : source;
+    const sorted = sortDiscussions(visible, sort);
     // Pinned discussions always sit at the top of the feed.
-    return sortPinnedFirst(visible, moderation.pinnedIds);
-  }, [discussions, tab, moderation.pinnedIds]);
+    return sortPinnedFirst(sorted, moderation.pinnedIds);
+  }, [discussions, tab, sort, moderation.pinnedIds]);
 
-  useEffect(() => {
+  const handleTabChange = useCallback((nextTab: CommunityFeedTab) => {
+    setTab(nextTab);
     setVisibleCount(PAGE_SIZE);
-  }, [tab]);
+  }, []);
+
+  const handleSortChange = useCallback((nextSort: DiscussionSortOption) => {
+    setSort(nextSort);
+    setVisibleCount(PAGE_SIZE);
+  }, []);
 
   const items = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
   const hasMore = visibleCount < filtered.length;
@@ -51,7 +66,10 @@ export default function CommunityDiscussions({ discussions }: Props) {
       <h2 id="community-feed-heading" className="sr-only">
         Community discussions
       </h2>
-      <CommunityFeedTabs value={tab} onChange={setTab} />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <CommunityFeedTabs value={tab} onChange={handleTabChange} />
+        <DiscussionSortControl value={sort} onChange={handleSortChange} />
+      </div>
       <div
         id="community-panel"
         role="tabpanel"
@@ -92,9 +110,15 @@ export default function CommunityDiscussions({ discussions }: Props) {
             />
           </>
         ) : (
-          <p className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
-            No discussions yet.
-          </p>
+          <CommunityEmptyState
+            title={tab === "my-posts" ? "No discussions from you yet" : "No discussions yet"}
+            message={
+              tab === "my-posts"
+                ? "Start a discussion to share your questions and ideas with the community."
+                : "Be the first to start a conversation and connect with the community."
+            }
+            onStartDiscussion={onStartDiscussion}
+          />
         )}
       </div>
     </section>
