@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { useDebounce } from "@/hooks/useDebounce";
 import { mergeUniqueById, useInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import { sortPinnedFirst, useModeration } from "@/lib/community/moderation";
 import { sortDiscussions, type DiscussionSortOption } from "@/lib/community/sortDiscussions";
@@ -19,6 +20,16 @@ type Props = {
   onStartDiscussion: () => void;
 };
 
+function matchesSearch(discussion: CommunityDiscussion, query: string): boolean {
+  const q = query.toLowerCase();
+  return (
+    discussion.title.toLowerCase().includes(q) ||
+    (discussion.excerpt?.toLowerCase().includes(q) ?? false) ||
+    discussion.author.toLowerCase().includes(q) ||
+    discussion.category.toLowerCase().includes(q)
+  );
+}
+
 export default function CommunityDiscussions({
   discussions,
   onStartDiscussion,
@@ -26,21 +37,25 @@ export default function CommunityDiscussions({
   const [tab, setTab] = useState<CommunityFeedTab>("trending");
   const [sort, setSort] = useState<DiscussionSortOption>("trending");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [searchQuery, setSearchQuery] = useState("");
+  const debouncedQuery = useDebounce(searchQuery, 300);
   const { state: moderation } = useModeration();
 
   // De-duplicate source data so a repeated id can never render twice.
   const filtered = useMemo(() => {
     const source = mergeUniqueById([], discussions);
-    const visible =
+    const tabFiltered =
       tab === "trending"
-        ? source.filter((discussion) => discussion.trending)
+        ? source.filter((d) => d.trending)
         : tab === "my-posts"
-          ? source.filter((discussion) => discussion.mine)
+          ? source.filter((d) => d.mine)
           : source;
-    const sorted = sortDiscussions(visible, sort);
-    // Pinned discussions always sit at the top of the feed.
+    const searched = debouncedQuery.trim()
+      ? tabFiltered.filter((d) => matchesSearch(d, debouncedQuery.trim()))
+      : tabFiltered;
+    const sorted = sortDiscussions(searched, sort);
     return sortPinnedFirst(sorted, moderation.pinnedIds);
-  }, [discussions, tab, sort, moderation.pinnedIds]);
+  }, [discussions, tab, sort, debouncedQuery, moderation.pinnedIds]);
 
   const handleTabChange = useCallback((nextTab: CommunityFeedTab) => {
     setTab(nextTab);
@@ -49,6 +64,11 @@ export default function CommunityDiscussions({
 
   const handleSortChange = useCallback((nextSort: DiscussionSortOption) => {
     setSort(nextSort);
+    setVisibleCount(PAGE_SIZE);
+  }, []);
+
+  const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
     setVisibleCount(PAGE_SIZE);
   }, []);
 
@@ -61,6 +81,8 @@ export default function CommunityDiscussions({
 
   const sentinelRef = useInfiniteScroll<HTMLDivElement>({ hasMore, isLoading: false, onLoadMore: loadMore });
 
+  const isSearching = debouncedQuery.trim().length > 0;
+
   return (
     <section aria-labelledby="community-feed-heading" className="space-y-6">
       <h2 id="community-feed-heading" className="sr-only">
@@ -70,6 +92,48 @@ export default function CommunityDiscussions({
         <CommunityFeedTabs value={tab} onChange={handleTabChange} />
         <DiscussionSortControl value={sort} onChange={handleSortChange} />
       </div>
+
+      <div className="relative">
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={handleSearchChange}
+          placeholder="Search by title, content, author, or category…"
+          aria-label="Search discussions"
+          aria-controls="community-panel"
+          className="w-full rounded-xl border border-zinc-300 bg-white py-2 pl-9 pr-4 text-sm text-zinc-900 placeholder-zinc-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder-zinc-500"
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => { setSearchQuery(""); setVisibleCount(PAGE_SIZE); }}
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-zinc-400 hover:text-zinc-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:hover:text-zinc-200"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        )}
+      </div>
+
+      {isSearching && (
+        <p className="text-sm text-zinc-500 dark:text-zinc-400" aria-live="polite">
+          {filtered.length === 0
+            ? "No discussions match your search."
+            : `${filtered.length} ${filtered.length === 1 ? "discussion" : "discussions"} found`}
+        </p>
+      )}
+
       <div
         id="community-panel"
         role="tabpanel"
@@ -111,11 +175,19 @@ export default function CommunityDiscussions({
           </>
         ) : (
           <CommunityEmptyState
-            title={tab === "my-posts" ? "No discussions from you yet" : "No discussions yet"}
+            title={
+              isSearching
+                ? "No results found"
+                : tab === "my-posts"
+                  ? "No discussions from you yet"
+                  : "No discussions yet"
+            }
             message={
-              tab === "my-posts"
-                ? "Start a discussion to share your questions and ideas with the community."
-                : "Be the first to start a conversation and connect with the community."
+              isSearching
+                ? `No discussions match "${debouncedQuery.trim()}". Try a different search term.`
+                : tab === "my-posts"
+                  ? "Start a discussion to share your questions and ideas with the community."
+                  : "Be the first to start a conversation and connect with the community."
             }
             onStartDiscussion={onStartDiscussion}
           />
