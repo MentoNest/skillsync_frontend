@@ -10,8 +10,10 @@ export type { NewDiscussion };
 type Props = {
   open: boolean;
   onClose: () => void;
-  onPublish: (discussion: NewDiscussion) => void;
+  onPublish: (discussion: NewDiscussion) => void | Promise<void>;
   categories?: string[];
+  isSubmitting?: boolean;
+  submitError?: string | null;
 };
 
 const DEFAULT_CATEGORIES = ["Mentorship", "Engineering", "Design", "Career"];
@@ -21,6 +23,8 @@ export default function StartDiscussionModal({
   onClose,
   onPublish,
   categories = DEFAULT_CATEGORIES,
+  isSubmitting = false,
+  submitError = null,
 }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -43,7 +47,7 @@ export default function StartDiscussionModal({
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onCloseRef.current();
+        if (!isSubmitting) onCloseRef.current();
         return;
       }
       if (event.key !== "Tab") return;
@@ -87,12 +91,12 @@ export default function StartDiscussionModal({
   if (!open) return null;
 
   function handleClose() {
+    if (isSubmitting) return;
     onClose();
   }
 
-  function handlePublish(discussion: NewDiscussion) {
-    onPublish(discussion);
-    onClose();
+  async function handlePublish(discussion: NewDiscussion) {
+    await onPublish(discussion);
   }
 
   return (
@@ -122,12 +126,22 @@ export default function StartDiscussionModal({
         </div>
 
         <div className="mt-6">
+          {submitError && (
+            <div
+              role="alert"
+              className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200"
+            >
+              <span className="font-medium">Could not publish discussion.</span>{" "}
+              {submitError}
+            </div>
+          )}
           <DiscussionCreationForm
             categories={categories}
             onSubmit={handlePublish}
             onCancel={handleClose}
             autoFocusTitle
             showAttachmentsPlaceholder
+            isSubmitting={isSubmitting}
           />
         </div>
       </div>

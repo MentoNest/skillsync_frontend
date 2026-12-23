@@ -134,6 +134,46 @@ async function requestCommunityDiscussions(
   return normalizeResponse(body, params);
 }
 
+export type CreateDiscussionPayload = {
+  title: string;
+  category: string;
+  content: string;
+  tags?: string[];
+};
+
+export async function createCommunityDiscussion(
+  payload: CreateDiscussionPayload,
+  options?: { accessToken?: string | null; signal?: AbortSignal },
+): Promise<CommunityDiscussion> {
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_URL}/community/discussions`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        ...(options?.accessToken
+          ? { Authorization: `Bearer ${options.accessToken}` }
+          : {}),
+      },
+      body: JSON.stringify(payload),
+      signal: options?.signal,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") throw error;
+    throw new Error("Could not reach the server. Check your connection and try again.");
+  }
+
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(buildErrorMessage(body, "Unable to create the discussion. Please try again."));
+  }
+
+  invalidateCommunityDiscussionsCache();
+  return body as CommunityDiscussion;
+}
+
 export async function updateCommunityDiscussion(
   id: string,
   update: CommunityDiscussionUpdate,
